@@ -2,6 +2,10 @@ package Monkeysphere::Postfix::TlsPolicyMap;
 
 use warnings;
 use strict;
+use 5.10.0;
+use English;
+
+use base qw(Net::Server::Fork);
 
 =head1 NAME
 
@@ -24,29 +28,95 @@ Perhaps a little code snippet.
 
     use Monkeysphere::Postfix::TlsPolicyMap;
 
-    my $foo = Monkeysphere::Postfix::TlsPolicyMap->new();
-    ...
-
-=head1 EXPORT
-
-A list of functions that can be exported.  You can delete this section
-if you don't export anything, such as for a purely object-oriented module.
+    my $server = Monkeysphere::Postfix::TlsPolicyMap->new();
+    $server->run();
 
 =head1 SUBROUTINES/METHODS
 
-=head2 function1
+=head2 mx
 
 =cut
+sub mx ($) {
+    my ($host) = @_;
 
-sub function1 {
+    # FIXME: implement me!
+
+    return $host;
 }
 
-=head2 function2
+=head2 get_ssl_cert
 
 =cut
+sub get_ssl_cert ($) {
+    # FIXME: implement me!
 
-sub function2 {
+    return;
 }
+
+=head2 monkeysphere_validate
+
+=cut
+sub monkeysphere_validate {
+    my ($fqdn, $ssl_cert) = @_;
+
+    return;
+}
+
+=head2 lookup
+
+=cut
+sub lookup ($) {
+    my ($host) = @_;
+
+    my $fqdn = mx $host;
+    $fqdn ||= $host;
+
+    monkeysphere_validate($fqdn, get_ssl_cert $fqdn) or undef;
+}
+
+=head2 reply_found
+
+=cut
+sub reply_found ($) {
+    say "200 ", shift;
+}
+
+=head2 reply_not_found
+
+=cut
+sub reply_not_found ($) {
+    say "500 ", shift;
+}
+
+=head2 reply_error
+
+=cut
+sub reply_error ($) {
+    say "400 ", shift;
+}
+
+=head2 process_request
+
+=cut
+sub process_request {
+    my $self = shift;
+    while (<STDIN>) {
+        chomp;
+        if (my ($host) = ($_ =~ /\A get \s ([^\n]+) \b/xms)) {
+            if (my $fingerprint = lookup $host) {
+                reply_found "fingerprint match=$fingerprint";
+            }
+            else {
+                reply_not_found $host;
+            }
+        }
+        else {
+            reply_error($_);
+        }
+        last if /\A quit \b/xmsi;
+    }
+}
+
 
 =head1 AUTHOR
 
