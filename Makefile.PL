@@ -7,6 +7,10 @@ license  'GPL';
 
 build_requires 'Test::More';
 
+resources(
+    'license' => 'http://www.gnu.org/licenses/gpl.html',
+);
+
 auto_install;
 
 WriteAll;
