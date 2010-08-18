@@ -5,7 +5,19 @@ all_from 'lib/Monkeysphere/Postfix/TlsPolicyMap.pm';
 author   q{intrigeri <intrigeri@boum.org>};
 license  'GPL';
 
-build_requires 'Test::More';
+build_requires(
+);
+
+requires(
+    'LWP::UserAgent'            => '5.813',
+    'Net::Server::Fork'         => '0.97',
+);
+
+test_requires (
+    'Module::Pluggable::Object'	=> '0',
+    'Test::More'                => '0',
+    'Test::Perl::Critic'        => '1.01',
+);
 
 resources(
     'license' => 'http://www.gnu.org/licenses/gpl.html',
