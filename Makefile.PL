@@ -11,6 +11,7 @@ build_requires(
 requires(
     'LWP::UserAgent'            => '5.813',
     'Net::Server::Fork'         => '0.97',
+    'signatures'                => '0.05',
     'version'                   => '0.77',
 );
 

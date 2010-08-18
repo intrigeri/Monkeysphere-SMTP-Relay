@@ -11,6 +11,7 @@ use base qw(Net::Server::Fork);
 
 use English;
 use LWP::UserAgent;
+use signatures;
 
 
 =head1 NAME
@@ -33,14 +34,12 @@ Monkeysphere::Postfix::TlsPolicyMap - tcp_tables daemon that adds Monkeysphere s
 =cut
 my $ua = LWP::UserAgent->new;
 
-=head1 SUBROUTINES/METHODS
+=head1 SUBROUTINES
 
 =head2 mx
 
 =cut
-sub mx ($) {
-    my ($host) = @_;
-
+sub mx ($host) {
     # FIXME: implement me!
 
     return $host;
@@ -49,7 +48,7 @@ sub mx ($) {
 =head2 get_ssl_cert
 
 =cut
-sub get_ssl_cert ($) {
+sub get_ssl_cert ($fqdn) {
     # FIXME: implement me!
 
     return;
@@ -58,18 +57,16 @@ sub get_ssl_cert ($) {
 =head2 to_nums
 
 =cut
-sub to_nums {
-    my ($str) = @_;
+sub to_nums ($str) {
+    # FIXME: implement me!
 
-    # FIXME
+    return;
 }
 
 =head2 monkeysphere_validate
 
 =cut
-sub monkeysphere_validate {
-    my ($fqdn, $ssl_cert) = @_;
-
+sub monkeysphere_validate ($fqdn, $ssl_cert) {
     my $context = "smtp";
 
     my $postdata = to_json( {
@@ -91,9 +88,7 @@ sub monkeysphere_validate {
 =head2 lookup
 
 =cut
-sub lookup ($) {
-    my ($host) = @_;
-
+sub lookup ($host) {
     my $fqdn = mx $host;
     $fqdn ||= $host;
 
@@ -103,23 +98,25 @@ sub lookup ($) {
 =head2 reply_found
 
 =cut
-sub reply_found ($) {
-    say "200 ", shift;
+sub reply_found ($msg) {
+    say "200 $msg";
 }
 
 =head2 reply_not_found
 
 =cut
-sub reply_not_found ($) {
-    say "500 ", shift;
+sub reply_not_found ($msg) {
+    say "500 $msg";
 }
 
 =head2 reply_error
 
 =cut
-sub reply_error ($) {
-    say "400 ", shift;
+sub reply_error ($msg) {
+    say "400 $msg";
 }
+
+=head1 METHODS
 
 =head2 process_request
 
