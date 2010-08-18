@@ -4,6 +4,7 @@ use warnings;
 use strict;
 use 5.10.0;
 use English;
+require LWP::UserAgent;
 
 use base qw(Net::Server::Fork);
 
@@ -27,6 +28,11 @@ our $VERSION = '0.01';
     my $server = Monkeysphere::Postfix::TlsPolicyMap->new();
     $server->run();
 
+=head1 CLASS DATA
+
+=cut
+my $ua = LWP::UserAgent->new;
+
 =head1 SUBROUTINES/METHODS
 
 =head2 mx
@@ -49,11 +55,35 @@ sub get_ssl_cert ($) {
     return;
 }
 
+=head2 to_nums
+
+=cut
+sub to_nums {
+    my ($str) = @_;
+
+    # FIXME
+}
+
 =head2 monkeysphere_validate
 
 =cut
 sub monkeysphere_validate {
     my ($fqdn, $ssl_cert) = @_;
+
+    my $context = "smtp";
+
+    my $postdata = to_json( {
+        context => undef,
+        peer    => undef,
+        pkc     => { data => to_nums($ssl_cert) },
+    } );
+
+    # FIXME: make the msva port configurable
+    $ua->post(
+        'http://localhost:45678/reviewcert',
+        Content_Type => 'application/json',
+        Content      => $postdata,
+    );
 
     return;
 }
