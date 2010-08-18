@@ -9,6 +9,7 @@ build_requires(
 );
 
 requires(
+    'JSON::XS'                  => '1.01',
     'LWP::UserAgent'            => '5.813',
     'Net::Server::Fork'         => '0.97',
     'signatures'                => '0.05',

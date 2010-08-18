@@ -10,6 +10,7 @@ use 5.10.0;
 use base qw(Net::Server::Fork);
 
 use English;
+use JSON::XS;
 use LWP::UserAgent;
 use signatures;
 
@@ -69,11 +70,11 @@ sub to_nums ($str) {
 sub monkeysphere_validate ($fqdn, $ssl_cert) {
     my $context = "smtp";
 
-    my $postdata = to_json( {
+    my $postdata = encode_json {
         context => undef,
         peer    => undef,
-        pkc     => { data => to_nums($ssl_cert) },
-    } );
+        pkc     => { data => to_nums $ssl_cert },
+    };
 
     # FIXME: make the msva port configurable
     $ua->post(
