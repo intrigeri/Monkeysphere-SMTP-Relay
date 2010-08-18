@@ -12,6 +12,7 @@ use base qw(Net::Server::Fork);
 use English;
 use JSON::XS;
 use LWP::UserAgent;
+use Net::DNS::Resolver;
 use signatures;
 
 
@@ -34,6 +35,7 @@ Monkeysphere::Postfix::TlsPolicyMap - tcp_tables daemon that adds Monkeysphere s
 
 =cut
 my $ua = LWP::UserAgent->new;
+my $resolver = Net::DNS::Resolver->new;
 
 =head1 SUBROUTINES
 
@@ -41,9 +43,17 @@ my $ua = LWP::UserAgent->new;
 
 =cut
 sub mx ($host) {
-    # FIXME: implement me!
+    my $server;
+    my $pref = -1;
 
-    return $host;
+    foreach my $rr ($resolver->mx($host)) {
+        if ($rr->preference < $pref || $pref == -1) {
+            $pref   = $rr->preference;
+            $server = $rr->exchange;
+        }
+    }
+
+    return $server;
 }
 
 =head2 get_ssl_cert

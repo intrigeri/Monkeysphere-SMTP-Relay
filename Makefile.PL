@@ -11,6 +11,7 @@ build_requires(
 requires(
     'JSON::XS'                  => '1.01',
     'LWP::UserAgent'            => '5.813',
+    'Net::DNS::Resolver'        => '0.63',
     'Net::Server::Fork'         => '0.97',
     'signatures'                => '0.05',
     'version'                   => '0.77',
