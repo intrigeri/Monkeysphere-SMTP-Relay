@@ -61,7 +61,7 @@ sub get_ssl_cert ($fqdn) {
 sub to_nums ($str) {
     # FIXME: implement me!
 
-    return;
+    return $str;
 }
 
 =head2 monkeysphere_validate
