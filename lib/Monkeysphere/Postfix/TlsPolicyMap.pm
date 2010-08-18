@@ -2,23 +2,23 @@ package Monkeysphere::Postfix::TlsPolicyMap;
 
 use warnings;
 use strict;
+
+use version; our $VERSION = qv('0.01');
+
 use 5.10.0;
-use English;
-require LWP::UserAgent;
 
 use base qw(Net::Server::Fork);
+
+use English;
+use LWP::UserAgent;
+
 
 =head1 NAME
 
 Monkeysphere::Postfix::TlsPolicyMap - tcp_tables daemon that adds Monkeysphere support to Postfix
 
-=head1 VERSION
-
-Version 0.01
-
 =cut
 
-our $VERSION = '0.01';
 
 
 =head1 SYNOPSIS
