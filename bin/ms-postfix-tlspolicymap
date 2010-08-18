@@ -39,5 +39,3 @@ use Monkeysphere::Postfix::TlsPolicyMap;
 my $server = Monkeysphere::Postfix::TlsPolicyMap->new();
 
 $server->run();
-
-
