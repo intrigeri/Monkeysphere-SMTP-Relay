@@ -59,9 +59,8 @@ sub get_ssl_cert ($fqdn) {
 
 =cut
 sub to_nums ($str) {
-    # FIXME: implement me!
-
-    return $str;
+    defined $str or return '';
+    join('', map { ord($_) } split(//, $str));
 }
 
 =head2 monkeysphere_validate
