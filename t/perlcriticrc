@@ -1,1 +1,2 @@
-# placeholder
+# We sometimes like being able to remove parenthesis.
+[-Subroutines::ProhibitSubroutinePrototypes]
