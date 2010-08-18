@@ -11,6 +11,8 @@ resources(
     'license' => 'http://www.gnu.org/licenses/gpl.html',
 );
 
+install_script glob('bin/*');
+
 auto_install;
 
 WriteAll;
