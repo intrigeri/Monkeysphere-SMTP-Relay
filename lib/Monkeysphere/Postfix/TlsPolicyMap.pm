@@ -190,11 +190,11 @@ L<http://search.cpan.org/dist/Monkeysphere-Postfix-TlsPolicyMap/>
 =head1 ACKNOWLEDGEMENTS
 
 
-=head1 LICENSE AND COPYRIGHT
+=head1 COPYRIGHT
 
-Copyright 2010 intrigeri.
+Copyright 2010 intrigeri <intrigeri@boum.org>
 
-This program is released under the following license: GPL
+Licensed under the GNU GPL version 3 or any later version.
 
 
 =cut

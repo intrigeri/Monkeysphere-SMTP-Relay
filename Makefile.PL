@@ -3,7 +3,7 @@ use inc::Module::Install;
 name     'Monkeysphere-Postfix-TlsPolicyMap';
 all_from 'lib/Monkeysphere/Postfix/TlsPolicyMap.pm';
 author   q{intrigeri <intrigeri@boum.org>};
-license  'GPL';
+license  'GPL-3+';
 
 build_requires(
 );
