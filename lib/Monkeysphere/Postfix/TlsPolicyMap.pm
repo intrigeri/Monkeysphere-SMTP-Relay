@@ -9,7 +9,7 @@ use base qw(Net::Server::Fork);
 
 =head1 NAME
 
-Monkeysphere::Postfix::TlsPolicyMap - The great new Monkeysphere::Postfix::TlsPolicyMap!
+Monkeysphere::Postfix::TlsPolicyMap - tcp_tables daemon that adds Monkeysphere support to Postfix
 
 =head1 VERSION
 
@@ -21,10 +21,6 @@ our $VERSION = '0.01';
 
 
 =head1 SYNOPSIS
-
-Quick summary of what the module does.
-
-Perhaps a little code snippet.
 
     use Monkeysphere::Postfix::TlsPolicyMap;
 
