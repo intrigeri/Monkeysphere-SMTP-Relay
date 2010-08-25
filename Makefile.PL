@@ -9,7 +9,9 @@ build_requires(
 );
 
 requires(
-    'Convert::PEM'              => '0.07',
+    'Carp'                      => '0',
+    'Crypt::OpenSSL::X509'      => '1.2',
+    'File::Slurp'               => '9999.12',
     'JSON::XS'                  => '1.01',
     'LWP::UserAgent'            => '5.813',
     'Net::DNS::Resolver'        => '0.63',

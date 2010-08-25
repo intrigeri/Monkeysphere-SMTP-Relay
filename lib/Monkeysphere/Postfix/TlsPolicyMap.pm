@@ -9,11 +9,11 @@ use 5.10.0;
 
 use base qw(Net::Server::Fork);
 
-use Convert::PEM;
+use Carp;
 use Crypt::OpenSSL::X509;
 use English;
-use Fatal;
-use File::Slurp; # FIXME
+use File::Slurp qw/slurp/;
+use IPC::Open2;
 use JSON::XS;
 use LWP::UserAgent;
 use Net::DNS::Resolver;
@@ -67,15 +67,16 @@ sub mx ($host) {
 
 =cut
 sub pem_to_der ($pem) {
-    # FIXME: re-implement me with Convert::PEM
-
-    open my $openssl, '|openssl x509 -inform PEM -outform DER -out /tmp/der';
-    print $openssl $pem;
-
-    my $der = read_file('/tmp/der');
-
-    use Data::Dumper::Concise;
-    warn Dumper($der);
+    my @cmd = qw{openssl x509 -inform PEM -outform DER};
+    my $pid = open2(my $out, my $in, @cmd);
+    print {$in} $pem;
+    close $in;
+    my $der = slurp($out);
+    close $out;
+    waitpid($pid, 0);
+    my $openssl_exit_status = $? >> 8;
+    $openssl_exit_status == 0
+        or croak "openssl exit status: $openssl_exit_status";
 
     return $der;
 }
