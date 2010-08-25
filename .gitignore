@@ -11,3 +11,4 @@ cover_db
 pod2htm*.tmp
 Monkeysphere-Postfix-TlsPolicyMap-*
 *.bak
+inc/
