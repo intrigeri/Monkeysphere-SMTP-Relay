@@ -52,7 +52,6 @@ sub mx ($host) {
     my $server;
     my $pref = -1;
 
-    # return $host; # FIXME
     foreach my $rr ($resolver->mx($host)) {
         if ($rr->preference < $pref || $pref == -1) {
             $pref   = $rr->preference;
@@ -165,7 +164,7 @@ sub lookup ($host) {
         return cert_fingerprint($ssl_cert);
     }
     else {
-        return undef; # FIXME: error class
+        return; # FIXME: error class
     }
 }
 
