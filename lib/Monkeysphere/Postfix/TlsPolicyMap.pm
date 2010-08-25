@@ -87,7 +87,6 @@ sub get_ssl_cert ($fqdn) {
     my $smtp = Net::SMTP->new($fqdn) or return;
     $smtp->starttls(SSL_verify_mode => 0);
     return $smtp->peer_certificate();
-    # FIXME: is the SMTP connection closed at this point?
 }
 
 =head2 to_nums
