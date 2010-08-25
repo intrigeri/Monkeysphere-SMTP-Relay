@@ -9,10 +9,13 @@ build_requires(
 );
 
 requires(
+    'Convert::PEM'              => '0.07',
     'JSON::XS'                  => '1.01',
     'LWP::UserAgent'            => '5.813',
     'Net::DNS::Resolver'        => '0.63',
     'Net::Server::Fork'         => '0.97',
+    'Net::SSLGlue'              => '0.2',
+    'Net::SSLeay'               => '1.35',
     'signatures'                => '0.05',
     'version'                   => '0.77',
 );

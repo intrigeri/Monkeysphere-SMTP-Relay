@@ -9,10 +9,16 @@ use 5.10.0;
 
 use base qw(Net::Server::Fork);
 
+use Convert::PEM;
+use Crypt::OpenSSL::X509;
 use English;
+use Fatal;
+use File::Slurp; # FIXME
 use JSON::XS;
 use LWP::UserAgent;
 use Net::DNS::Resolver;
+use Net::SSLGlue::SMTP;
+use Net::SSLeay;
 use signatures;
 
 
@@ -46,6 +52,7 @@ sub mx ($host) {
     my $server;
     my $pref = -1;
 
+    # return $host; # FIXME
     foreach my $rr ($resolver->mx($host)) {
         if ($rr->preference < $pref || $pref == -1) {
             $pref   = $rr->preference;
@@ -56,13 +63,31 @@ sub mx ($host) {
     return $server;
 }
 
+=head2 pem_to_der
+
+=cut
+sub pem_to_der ($pem) {
+    # FIXME: re-implement me with Convert::PEM
+
+    open my $openssl, '|openssl x509 -inform PEM -outform DER -out /tmp/der';
+    print $openssl $pem;
+
+    my $der = read_file('/tmp/der');
+
+    use Data::Dumper::Concise;
+    warn Dumper($der);
+
+    return $der;
+}
+
 =head2 get_ssl_cert
 
 =cut
 sub get_ssl_cert ($fqdn) {
-    # FIXME: implement me!
-
-    return;
+    my $smtp = Net::SMTP->new($fqdn) or return;
+    $smtp->starttls(SSL_verify_mode => 0);
+    return $smtp->peer_certificate();
+    # FIXME: is the SMTP connection closed at this point?
 }
 
 =head2 to_nums
@@ -70,29 +95,59 @@ sub get_ssl_cert ($fqdn) {
 =cut
 sub to_nums ($str) {
     defined $str or return '';
-    join('', map { ord($_) } split(//, $str));
+    my @nums = map { ord($_) } split(//, $str);
+    return \@nums;
 }
 
 =head2 monkeysphere_validate
 
 =cut
 sub monkeysphere_validate ($fqdn, $ssl_cert) {
-    my $context = "smtp";
+    defined $fqdn     or return;
+    defined $ssl_cert or return;
+
+    my $pem = Net::SSLeay::PEM_get_string_X509($ssl_cert);
+    my $der = pem_to_der($pem);
 
     my $postdata = encode_json {
-        context => undef,
-        peer    => undef,
-        pkc     => { data => to_nums $ssl_cert },
+        context => 'smtp',
+        peer    => $fqdn,
+        pkc     => { data => to_nums $der },
     };
 
     # FIXME: make the msva port configurable
-    $ua->post(
+    my $response = $ua->post(
         'http://localhost:45678/reviewcert',
         Content_Type => 'application/json',
         Content      => $postdata,
     );
 
-    return;
+    unless ($response->is_success) {
+        warn "msva error";
+        return;
+    }
+
+    my %result = %{decode_json($response->decoded_content)};
+
+    unless ($result{valid}) {
+        warn "msva replied: ", $result{message};
+        return;
+    }
+
+    return 1;
+}
+
+=head2 cert_fingerprint
+
+FIXME: use postconf to get the hash algo and use $x509->fingerprint_md5() if needed.
+
+=cut
+sub cert_fingerprint ($ssl_cert) {
+    my $x509 = Crypt::OpenSSL::X509->new_from_string(
+        Net::SSLeay::PEM_get_string_X509($ssl_cert),
+        Crypt::OpenSSL::X509::FORMAT_PEM
+    );
+    $x509->fingerprint_sha1();
 }
 
 =head2 lookup
@@ -102,7 +157,15 @@ sub lookup ($host) {
     my $fqdn = mx $host;
     $fqdn ||= $host;
 
-    monkeysphere_validate($fqdn, get_ssl_cert $fqdn) or undef;
+    my $ssl_cert = get_ssl_cert $fqdn;
+    my $valid = monkeysphere_validate($fqdn, $ssl_cert);
+
+    if ($valid) {
+        return cert_fingerprint($ssl_cert);
+    }
+    else {
+        return undef; # FIXME: error class
+    }
 }
 
 =head2 reply_found
