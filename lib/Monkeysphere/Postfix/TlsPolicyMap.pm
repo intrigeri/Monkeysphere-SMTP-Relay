@@ -114,7 +114,6 @@ sub monkeysphere_validate ($fqdn, $ssl_cert) {
         pkc     => { data => to_nums $der },
     };
 
-    # FIXME: make the msva port configurable
     my $response = $ua->post(
         'http://localhost:45678/reviewcert',
         Content_Type => 'application/json',
@@ -137,8 +136,6 @@ sub monkeysphere_validate ($fqdn, $ssl_cert) {
 }
 
 =head2 cert_fingerprint
-
-FIXME: use postconf to get the hash algo and use $x509->fingerprint_md5() if needed.
 
 =cut
 sub cert_fingerprint ($ssl_cert) {
