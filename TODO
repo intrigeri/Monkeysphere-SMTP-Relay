@@ -4,3 +4,4 @@
 * write POD
 * throw exceptions built from a proper class to bundle error messages in
 * catch exceptions we throw
+* check what happens if no starttls is offered (MitM?)
