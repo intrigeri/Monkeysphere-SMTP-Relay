@@ -141,7 +141,7 @@ sub monkeysphere_validate ($fqdn, $ssl_cert) {
 sub cert_fingerprint ($ssl_cert) {
     my $x509 = Crypt::OpenSSL::X509->new_from_string(
         Net::SSLeay::PEM_get_string_X509($ssl_cert),
-        Crypt::OpenSSL::X509::FORMAT_PEM
+        Crypt::OpenSSL::X509::FORMAT_PEM,
     );
     $x509->fingerprint_sha1();
 }
@@ -203,7 +203,7 @@ sub process_request {
             }
         }
         else {
-            reply_error($_);
+            reply_error $_;
         }
         last if /\A quit \b/xmsi;
     }
