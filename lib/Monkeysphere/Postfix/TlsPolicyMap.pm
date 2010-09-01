@@ -273,6 +273,19 @@ sub post_configure_hook ($self) {
     }
 }
 
+=head2 pre_loop_hook
+
+=cut
+sub pre_loop_hook ($self) {
+    my $msva_host      = $self->{server}->{msva_host};
+    my $msva_port      = $self->{server}->{msva_port};
+    my $postfix_digest = $self->{server}->{postfix_digest};
+
+    # FIXME: what to use if not warn?
+    warn "Using MSVA at http://$msva_host:$msva_port.";
+    warn "Using $postfix_digest as the fingerprint digest.";
+}
+
 
 =head2 process_request
 
