@@ -98,43 +98,6 @@ sub to_nums ($str) {
     return \@nums;
 }
 
-=head2 monkeysphere_validate
-
-=cut
-sub monkeysphere_validate ($fqdn, $ssl_cert) {
-    defined $fqdn     or return;
-    defined $ssl_cert or return;
-
-    my $pem = Net::SSLeay::PEM_get_string_X509($ssl_cert);
-    my $der = pem_to_der($pem);
-
-    my $postdata = encode_json {
-        context => 'smtp',
-        peer    => $fqdn,
-        pkc     => { data => to_nums $der },
-    };
-
-    my $response = $ua->post(
-        'http://localhost:45678/reviewcert',
-        Content_Type => 'application/json',
-        Content      => $postdata,
-    );
-
-    unless ($response->is_success) {
-        warn "msva error";
-        return;
-    }
-
-    my %result = %{decode_json($response->decoded_content)};
-
-    unless ($result{valid}) {
-        warn "msva replied: ", $result{message};
-        return;
-    }
-
-    return 1;
-}
-
 =head2 cert_fingerprint
 
 =cut
@@ -144,24 +107,6 @@ sub cert_fingerprint ($ssl_cert) {
         Crypt::OpenSSL::X509::FORMAT_PEM,
     );
     $x509->fingerprint_sha1();
-}
-
-=head2 lookup
-
-=cut
-sub lookup ($host) {
-    my $fqdn = mx $host;
-    $fqdn ||= $host;
-
-    my $ssl_cert = get_ssl_cert $fqdn;
-    my $valid = monkeysphere_validate($fqdn, $ssl_cert);
-
-    if ($valid) {
-        return cert_fingerprint($ssl_cert);
-    }
-    else {
-        return; # FIXME: error class
-    }
 }
 
 =head2 reply_found
@@ -187,15 +132,125 @@ sub reply_error ($msg) {
 
 =head1 METHODS
 
+=head2 lookup
+
+=cut
+sub lookup ($self, $host) {
+    my $fqdn = mx $host;
+    $fqdn ||= $host;
+
+    my $ssl_cert = get_ssl_cert $fqdn;
+    my $valid = $self->monkeysphere_validate($fqdn, $ssl_cert);
+
+    if ($valid) {
+        return cert_fingerprint($ssl_cert);
+    }
+    else {
+        return; # FIXME: error class
+    }
+}
+
+
+=head2 monkeysphere_validate
+
+=cut
+sub monkeysphere_validate ($self, $fqdn, $ssl_cert) {
+    defined $fqdn     or return;
+    defined $ssl_cert or return;
+
+    my $pem = Net::SSLeay::PEM_get_string_X509($ssl_cert);
+    my $der = pem_to_der($pem);
+
+    my $postdata = encode_json {
+        context => 'smtp',
+        peer    => $fqdn,
+        pkc     => { data => to_nums $der },
+    };
+
+    my $msva_host = $self->{server}->{msva_host};
+    my $msva_port = $self->{server}->{msva_port};
+
+    my $response = $ua->post(
+        'http://${msva_host}:${msva_port}/reviewcert',
+        Content_Type => 'application/json',
+        Content      => $postdata,
+    );
+
+    unless ($response->is_success) {
+        warn "msva error";
+        return;
+    }
+
+    my %result = %{decode_json($response->decoded_content)};
+
+    unless ($result{valid}) {
+        warn "msva replied: ", $result{message};
+        return;
+    }
+
+    return 1;
+}
+
+=head2 options
+
+=cut
+
+sub options {
+    my $self     = shift;
+    my $prop     = $self->{server};
+    my $template = shift;
+
+    # setup options in the parent classes
+    $self->SUPER::options($template);
+
+    # add custom options
+    $prop->{msva_host} ||= undef;
+    $template->{msva_host} = \ $prop->{msva_host};
+
+    $prop->{msva_port} ||= undef;
+    $template->{msva_port} = \ $prop->{msva_port};
+
+    ### add a multi value option
+    # $prop->{'an_arrayref_item'} ||= [];
+    # $template->{'an_arrayref_item'} = $prop->{'an_arrayref_item'};
+}
+
+=head2 default_values
+
+=cut
+
+sub default_values {
+
+    my ($msva_host, $msva_port);
+    if (defined $ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET}) {
+        ($msva_host, $msva_port) =
+            ( $ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET} =~
+                  m|http://([^\n]+):([0-9]+)|xms );
+    }
+    $msva_host ||= 'localhost';
+
+    return {
+        host      => 'localhost',
+        msva_host => $msva_host,
+        msva_port => $msva_port,
+        # conf_file => '/etc/my_server.conf',
+    }
+}
+
+
 =head2 process_request
 
 =cut
 sub process_request {
     my $self = shift;
+
+    my $msva_host = $self->{server}->{msva_host};
+    my $msva_port = $self->{server}->{msva_port};
+
     while (<STDIN>) {
         chomp;
         if (my ($host) = ($_ =~ /\A get \s ([^\n]+) \b/xms)) {
-            if (my $fingerprint = lookup $host) {
+            if (my $fingerprint = $self->lookup($host)) {
                 reply_found "fingerprint match=$fingerprint";
             }
             else {
