@@ -10,7 +10,7 @@ build_requires(
 
 requires(
     'Carp'                      => '0',
-    'Crypt::OpenSSL::X509'      => '1.2',
+    'Crypt::OpenSSL::X509'      => '1.3',
     'File::Slurp'               => '9999.12',
     'JSON::XS'                  => '1.01',
     'LWP::UserAgent'            => '5.813',
