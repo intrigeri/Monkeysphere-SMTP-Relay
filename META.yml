@@ -1,8 +1,8 @@
 ---
 abstract: 'tcp_tables daemon that adds Monkeysphere support to Postfix'
 author:
-  - 'intrigeri, C<< <intrigeri at boum.org> >>'
-  - 'intrigeri <intrigeri@boum.org>'
+  - 'Ben Voui, C<< <intrigeri at boum.org> >>'
+  - 'Ben Voui <intrigeri@boum.org>'
 build_requires:
   ExtUtils::MakeMaker: 6.42
   Module::Pluggable::Object: 0
@@ -35,5 +35,7 @@ requires:
   signatures: 0.05
   version: 0.77
 resources:
+  homepage: https://git.n-t-h.org/?p=Monkeysphere-Postfix-TlsPolicyMap
   license: http://www.gnu.org/licenses/gpl.html
+  repository: git://n-t-h.org/Monkeysphere-Postfix-TlsPolicyMap
 version: 0.001000
