@@ -1,6 +1,7 @@
 .perltidyrc
 bin/ms-postfix-tlspolicymap
 Changes
+INSTALL
 lib/Monkeysphere/Postfix/TlsPolicyMap.pm
 MANIFEST
 META.yml
