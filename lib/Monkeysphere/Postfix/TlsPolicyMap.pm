@@ -101,12 +101,16 @@ sub to_nums ($str) {
 =head2 cert_fingerprint
 
 =cut
-sub cert_fingerprint ($ssl_cert) {
+sub cert_fingerprint ($ssl_cert, $digest) {
+    $digest =~ m/^(?:sha1|md5)$/ or return;
     my $x509 = Crypt::OpenSSL::X509->new_from_string(
         Net::SSLeay::PEM_get_string_X509($ssl_cert),
         Crypt::OpenSSL::X509::FORMAT_PEM,
     );
-    $x509->fingerprint_sha1();
+    given ($digest) {
+        when ('md5') { $x509->fingerprint_md5() }
+        when ('sha1') { $x509->fingerprint_sha1() }
+    }
 }
 
 =head2 reply_found
@@ -130,6 +134,28 @@ sub reply_error ($msg) {
     say "400 $msg";
 }
 
+=head2 msva_environment
+
+=cut
+sub msva_environment () {
+    if (defined $ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET}) {
+        return ( $ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET} =~
+                     m|http://([^\n]+):([0-9]+)|xms );
+    }
+    return;
+}
+
+=head2 postfix_digest
+
+Return the value of the smtp_tls_fingerprint_digest Postfix configuration
+setting.
+
+=cut
+sub postfix_digest () {
+    # FIXME: implement me
+    'sha1';
+}
+
 =head1 METHODS
 
 =head2 lookup
@@ -143,7 +169,7 @@ sub lookup ($self, $host) {
     my $valid = $self->monkeysphere_validate($fqdn, $ssl_cert);
 
     if ($valid) {
-        return cert_fingerprint($ssl_cert);
+        return cert_fingerprint($ssl_cert, $self->{server}->{postfix_digest});
     }
     else {
         return; # FIXME: error class
@@ -209,6 +235,9 @@ sub options {
 
     $prop->{msva_port} ||= undef;
     $template->{msva_port} = \ $prop->{msva_port};
+
+    $prop->{postfix_digest} ||= undef;
+    $template->{postfix_digest} = \ $prop->{postfix_digest};
 }
 
 =head2 default_values
@@ -217,18 +246,18 @@ sub options {
 
 sub default_values {
 
-    my ($msva_host, $msva_port);
-    if (defined $ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET}) {
-        ($msva_host, $msva_port) =
-            ( $ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET} =~
-                  m|http://([^\n]+):([0-9]+)|xms );
-    }
+    my ($msva_host, $msva_port, $postfix_digest);
+
+    ($msva_host, $msva_port) = msva_environment();
     $msva_host ||= 'localhost';
 
+    $postfix_digest = postfix_digest();
+
     return {
-        host      => 'localhost',
-        msva_host => $msva_host,
-        msva_port => $msva_port,
+        postfix_digest => $postfix_digest,
+        host           => 'localhost',
+        msva_host      => $msva_host,
+        msva_port      => $msva_port,
         # conf_file => '/etc/my_server.conf',
     }
 }
