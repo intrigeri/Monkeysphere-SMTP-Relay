@@ -216,12 +216,7 @@ intrigeri, C<< <intrigeri at boum.org> >>
 
 =head1 BUGS
 
-Please report any bugs or feature requests to C<bug-monkeysphere-postfix-tlspolicymap at rt.cpan.org>, or through
-the web interface at L<http://rt.cpan.org/NoAuth/ReportBug.html?Queue=Monkeysphere-Postfix-TlsPolicyMap>.  I will be notified, and then you'll
-automatically be notified of progress on your bug as I make changes.
-
-
-
+Please report any bugs or feature requests to C<intrigeri at boum.org>.
 
 =head1 SUPPORT
 
@@ -229,26 +224,21 @@ You can find documentation for this module with the perldoc command.
 
     perldoc Monkeysphere::Postfix::TlsPolicyMap
 
-
 You can also look for information at:
 
 =over 4
 
-=item * RT: CPAN's request tracker
+=item * Git
 
-L<http://rt.cpan.org/NoAuth/Bugs.html?Dist=Monkeysphere-Postfix-TlsPolicyMap>
+L<git://n-t-h.org/Monkeysphere-Postfix-TlsPolicyMap>
 
-=item * AnnoCPAN: Annotated CPAN documentation
+=item * Gitweb
 
-L<http://annocpan.org/dist/Monkeysphere-Postfix-TlsPolicyMap>
+L<https://git.n-t-h.org/?p=Monkeysphere-Postfix-TlsPolicyMap>
 
-=item * CPAN Ratings
+=item * Monkeysphere homepage
 
-L<http://cpanratings.perl.org/d/Monkeysphere-Postfix-TlsPolicyMap>
-
-=item * Search CPAN
-
-L<http://search.cpan.org/dist/Monkeysphere-Postfix-TlsPolicyMap/>
+L<http://web.monkeysphere.info/>
 
 =back
 
@@ -261,7 +251,6 @@ L<http://search.cpan.org/dist/Monkeysphere-Postfix-TlsPolicyMap/>
 Copyright 2010 intrigeri <intrigeri@boum.org>
 
 Licensed under the GNU GPL version 3 or any later version.
-
 
 =cut
 
