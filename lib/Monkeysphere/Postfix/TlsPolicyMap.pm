@@ -269,9 +269,6 @@ sub default_values {
 sub process_request {
     my $self = shift;
 
-    my $msva_host = $self->{server}->{msva_host};
-    my $msva_port = $self->{server}->{msva_port};
-
     while (<STDIN>) {
         chomp;
         if (my ($host) = ($_ =~ /\A get \s ([^\n]+) \b/xms)) {
