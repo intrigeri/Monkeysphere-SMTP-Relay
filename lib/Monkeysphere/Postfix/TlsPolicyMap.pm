@@ -136,6 +136,9 @@ sub reply_error ($msg) {
 
 =head2 msva_environment
 
+Return the (host, port) pair extracted from
+MONKEYSPHERE_VALIDATION_AGENT_SOCKET or undef.
+
 =cut
 sub msva_environment () {
     if (defined $ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET}) {
@@ -219,8 +222,9 @@ sub monkeysphere_validate ($self, $fqdn, $ssl_cert) {
 
 =head2 options
 
-=cut
+Add custom options to Net::Server ones.
 
+=cut
 sub options {
     my $self     = shift;
     my $prop     = $self->{server};
@@ -242,8 +246,9 @@ sub options {
 
 =head2 default_values
 
-=cut
+Define default options values.
 
+=cut
 sub default_values {
 
     my ($msva_host, $msva_port, $postfix_digest);
@@ -264,6 +269,8 @@ sub default_values {
 
 =head2 post_configure_hook
 
+Validate configuration.
+
 =cut
 sub post_configure_hook ($self) {
     my $prop = $self->{'server'};
@@ -274,6 +281,8 @@ sub post_configure_hook ($self) {
 }
 
 =head2 pre_loop_hook
+
+Display debug information before entering the main loop.
 
 =cut
 sub pre_loop_hook ($self) {
@@ -288,6 +297,8 @@ sub pre_loop_hook ($self) {
 
 
 =head2 process_request
+
+Main process loop.
 
 =cut
 sub process_request {
