@@ -155,8 +155,9 @@ setting.
 
 =cut
 sub postfix_digest () {
-    # FIXME: implement me
-    'sha1';
+    my $digest = `postconf -h smtp_tls_fingerprint_digest`;
+    chomp $digest;
+    return $digest;
 }
 
 =head1 METHODS

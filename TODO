@@ -2,7 +2,5 @@
 * Debian packaging
 * use taint mode
 * write POD
-* use postconf to get the hash algo and use $x509->fingerprint_md5() if
-  needed: postconf -h smtp_tls_fingerprint_digest
 * throw exceptions built from a proper class to bundle error messages in
 * catch exceptions we throw
