@@ -197,7 +197,7 @@ sub monkeysphere_validate ($self, $fqdn, $ssl_cert) {
     my $msva_port = $self->{server}->{msva_port};
 
     my $response = $ua->post(
-        'http://${msva_host}:${msva_port}/reviewcert',
+        "http://$msva_host:$msva_port/reviewcert",
         Content_Type => 'application/json',
         Content      => $postdata,
     );
