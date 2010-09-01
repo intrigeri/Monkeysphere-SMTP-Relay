@@ -29,7 +29,9 @@ test_requires (
 );
 
 resources(
-    'license' => 'http://www.gnu.org/licenses/gpl.html',
+    'license'    => 'http://www.gnu.org/licenses/gpl.html',
+    'repository' => 'git://n-t-h.org/Monkeysphere-Postfix-TlsPolicyMap',
+    'homepage'   => 'https://git.n-t-h.org/?p=Monkeysphere-Postfix-TlsPolicyMap',
 );
 
 install_script glob('bin/*');
