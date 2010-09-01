@@ -325,7 +325,7 @@ sub process_request {
 
 =head1 AUTHOR
 
-intrigeri, C<< <intrigeri at boum.org> >>
+Ben Voui, C<< <intrigeri at boum.org> >>
 
 =head1 BUGS
 
@@ -361,7 +361,7 @@ L<http://web.monkeysphere.info/>
 
 =head1 COPYRIGHT
 
-Copyright 2010 intrigeri <intrigeri@boum.org>
+Copyright 2010 Ben Voui <intrigeri@boum.org>
 
 Licensed under the GNU GPL version 3 or any later version.
 
