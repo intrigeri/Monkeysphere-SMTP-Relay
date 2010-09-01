@@ -262,6 +262,17 @@ sub default_values {
     }
 }
 
+=head2 post_configure_hook
+
+=cut
+sub post_configure_hook ($self) {
+    my $prop = $self->{'server'};
+
+    for my $setting qw/msva_host msva_port postfix_digest/ {
+        defined $prop->{$setting} || croak "The $setting option must be set.";
+    }
+}
+
 
 =head2 process_request
 
