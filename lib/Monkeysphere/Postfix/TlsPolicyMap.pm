@@ -209,10 +209,6 @@ sub options {
 
     $prop->{msva_port} ||= undef;
     $template->{msva_port} = \ $prop->{msva_port};
-
-    ### add a multi value option
-    # $prop->{'an_arrayref_item'} ||= [];
-    # $template->{'an_arrayref_item'} = $prop->{'an_arrayref_item'};
 }
 
 =head2 default_values
