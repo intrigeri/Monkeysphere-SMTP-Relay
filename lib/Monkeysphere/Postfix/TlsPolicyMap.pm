@@ -328,8 +328,7 @@ sub process_request {
             my $fingerprint;
             eval { $fingerprint = $self->lookup($host) };
             if (catch my $err) {
-                $err->isa('X::Monkeysphere::Postfix::TlsPolicyMap::NoSTARTTLS')
-                    and reply_error $err->error;
+                reply_error $err;
             }
             elsif ($fingerprint) {
                 reply_found "fingerprint match=$fingerprint";
