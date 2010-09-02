@@ -113,8 +113,8 @@ sub cert_fingerprint ($ssl_cert, $digest) {
         Crypt::OpenSSL::X509::FORMAT_PEM,
     );
     given ($digest) {
-        when ('md5') { $x509->fingerprint_md5() }
-        when ('sha1') { $x509->fingerprint_sha1() }
+        when ('md5') { return $x509->fingerprint_md5() }
+        when ('sha1') { return $x509->fingerprint_sha1() }
     }
 }
 
