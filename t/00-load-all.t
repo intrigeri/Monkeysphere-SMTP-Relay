@@ -16,7 +16,10 @@ foreach my $file (@progs) {
 
 # libs
 my $finder = Module::Pluggable::Object->new(
-               search_path => [ 'Monkeysphere::Postfix::TlsPolicyMap' ],
+               search_path => [
+                   'Monkeysphere::Postfix::TlsPolicyMap',
+                   'X::Monkeysphere::Postfix::TlsPolicyMap',
+               ],
              );
 foreach my $class (grep !/\.ToDo/,
                    sort do { local @INC = ('lib'); $finder->plugins }) {

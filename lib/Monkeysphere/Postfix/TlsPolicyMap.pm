@@ -12,6 +12,7 @@ use base qw(Net::Server::Fork);
 use Carp;
 use Crypt::OpenSSL::X509;
 use English;
+use Exception::Class::TryCatch;
 use File::Slurp qw/slurp/;
 use IPC::Open2;
 use JSON::XS;
@@ -86,7 +87,11 @@ sub pem_to_der ($pem) {
 sub get_ssl_cert ($fqdn) {
     my $smtp = Net::SMTP->new($fqdn) or return;
     $smtp->starttls(SSL_verify_mode => 0);
-    return $smtp->peer_certificate();
+    $smtp->can('peer_certificate')
+        or X::Monkeysphere::Postfix::TlsPolicyMap::NoSTARTTLS->throw(
+            "It was not possible to setup a STARTTLS connection to $fqdn"
+        );
+    $smtp->peer_certificate();
 }
 
 =head2 to_nums
@@ -308,7 +313,13 @@ sub process_request {
     while (<STDIN>) {
         chomp;
         if (my ($host) = ($_ =~ /\A get \s ([^\n]+) \b/xms)) {
-            if (my $fingerprint = $self->lookup($host)) {
+            my $fingerprint;
+            eval { $fingerprint = $self->lookup($host) };
+            if (catch my $err) {
+                $err->isa('X::Monkeysphere::Postfix::TlsPolicyMap::NoSTARTTLS')
+                    and reply_error $err->error;
+            }
+            if ($fingerprint) {
                 reply_found "fingerprint match=$fingerprint";
             }
             else {

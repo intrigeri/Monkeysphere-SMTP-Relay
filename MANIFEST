@@ -3,6 +3,7 @@ bin/ms-postfix-tlspolicymap
 Changes
 INSTALL
 lib/Monkeysphere/Postfix/TlsPolicyMap.pm
+lib/X/Monkeysphere/Postfix/TlsPolicyMap/NoSTARTTLS.pm
 MANIFEST
 META.yml
 README
