@@ -21,7 +21,12 @@ use Net::DNS::Resolver;
 use Net::SSLGlue::SMTP;
 use Net::SSLeay;
 use signatures;
+
+use X::Monkeysphere::Postfix::TlsPolicyMap::Config;
+use X::Monkeysphere::Postfix::TlsPolicyMap::InvalidCertificate;
+use X::Monkeysphere::Postfix::TlsPolicyMap::MsvaConnectionError;
 use X::Monkeysphere::Postfix::TlsPolicyMap::NoSTARTTLS;
+use X::Monkeysphere::Postfix::TlsPolicyMap::UnknownDigest;
 
 
 =head1 NAME
@@ -118,8 +123,9 @@ sub cert_fingerprint ($ssl_cert, $digest) {
         when ('sha1') { return $x509->fingerprint_sha1() }
     }
 
-    # FIXME: error class
-    croak "Unknown digest $digest";
+    X::Monkeysphere::Postfix::TlsPolicyMap::UnknownDigest->throw(
+        "Unknown digest $digest"
+    );
 }
 
 =head2 reply_found
@@ -190,7 +196,7 @@ sub lookup ($self, $host) {
         return $fingerprint;
     }
     else {
-        $self->log(4, "lookup: invalid certificate for $host");
+        $self->log(4, "lookup: could not validate certificate for $host");
         return; # FIXME: error class
     }
 }
@@ -223,8 +229,10 @@ sub monkeysphere_validate ($self, $fqdn, $ssl_cert) {
         Content      => $postdata,
     );
 
-    # FIXME: error class
-    $response->is_success or croak "Error connecting to MSVA";
+    $response->is_success
+        or X::Monkeysphere::Postfix::TlsPolicyMap::MsvaConnectionError->throw(
+            "Error connecting to MSVA"
+        );
 
     my %result = %{decode_json($response->decoded_content)};
 
@@ -294,7 +302,10 @@ sub post_configure_hook ($self) {
 
     for my $setting qw/msva_host msva_port postfix_digest/ {
         # FIXME: error class
-        defined $prop->{$setting} || croak "The $setting option must be set.";
+        defined $prop->{$setting}
+            or X::Monkeysphere::Postfix::TlsPolicyMap::Configuration->throw(
+                "The $setting option must be set."
+            );
     }
 }
 
@@ -328,9 +339,9 @@ sub process_request {
             my $fingerprint;
             eval { $fingerprint = $self->lookup($host) };
             if (catch my $err) {
-                my $log_level = 1;
-                if ($err->isa('X::Monkeysphere::Postfix::TlsPolicyMap::NoSTARTTLS')) {
-                    $log_level = 0;
+                my $log_level = 0;
+                if ($err->isa('X::Monkeysphere::Postfix::TlsPolicyMap::InvalidCertificate')) {
+                    $log_level = 1;
                 }
                 reply_error $err;
                 $self->log($log_level, $err);
