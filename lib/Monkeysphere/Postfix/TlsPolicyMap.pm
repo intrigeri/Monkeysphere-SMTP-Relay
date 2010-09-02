@@ -182,9 +182,15 @@ sub lookup ($self, $host) {
     my $valid = $self->monkeysphere_validate($fqdn, $ssl_cert);
 
     if ($valid) {
-        return cert_fingerprint($ssl_cert, $self->{server}->{postfix_digest});
+        my $fingerprint = cert_fingerprint(
+            $ssl_cert,
+            $self->{server}->{postfix_digest}
+        );
+        $self->log(4, "lookup: found valid fingerprint for $host: $fingerprint");
+        return $fingerprint;
     }
     else {
+        $self->log(4, "lookup: invalid certificate for $host");
         return; # FIXME: error class
     }
 }
@@ -199,6 +205,8 @@ sub monkeysphere_validate ($self, $fqdn, $ssl_cert) {
 
     my $pem = Net::SSLeay::PEM_get_string_X509($ssl_cert);
     my $der = pem_to_der($pem);
+
+    $self->log(4, "monkeysphere_validate: PEM = \n$pem");
 
     my $postdata = encode_json {
         context => 'smtp',
@@ -223,10 +231,11 @@ sub monkeysphere_validate ($self, $fqdn, $ssl_cert) {
     my %result = %{decode_json($response->decoded_content)};
 
     unless ($result{valid}) {
-        warn "msva replied: ", $result{message};
+        $self->log(2, "msva replied: " . $result{message});
         return;
     }
 
+    $self->log(3, "Validated certificate for $fqdn");
     return 1;
 }
 
