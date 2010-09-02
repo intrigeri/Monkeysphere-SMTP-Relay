@@ -293,6 +293,7 @@ sub post_configure_hook ($self) {
     my $prop = $self->{'server'};
 
     for my $setting qw/msva_host msva_port postfix_digest/ {
+        # FIXME: error class
         defined $prop->{$setting} || croak "The $setting option must be set.";
     }
 }
