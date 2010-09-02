@@ -117,6 +117,9 @@ sub cert_fingerprint ($ssl_cert, $digest) {
         when ('md5') { return $x509->fingerprint_md5() }
         when ('sha1') { return $x509->fingerprint_sha1() }
     }
+
+    # FIXME: error class
+    croak "Unknown digest $digest";
 }
 
 =head2 reply_found
