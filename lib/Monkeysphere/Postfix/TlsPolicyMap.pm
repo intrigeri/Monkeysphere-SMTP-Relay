@@ -26,6 +26,7 @@ use X::Monkeysphere::Postfix::TlsPolicyMap::Config;
 use X::Monkeysphere::Postfix::TlsPolicyMap::InvalidCertificate;
 use X::Monkeysphere::Postfix::TlsPolicyMap::MsvaConnectionError;
 use X::Monkeysphere::Postfix::TlsPolicyMap::NoSTARTTLS;
+use X::Monkeysphere::Postfix::TlsPolicyMap::OpenSSL;
 use X::Monkeysphere::Postfix::TlsPolicyMap::UnknownDigest;
 
 
@@ -82,7 +83,9 @@ sub pem_to_der ($pem) {
     waitpid($pid, 0);
     my $openssl_exit_status = $? >> 8;
     $openssl_exit_status == 0
-        or croak "openssl exit status: $openssl_exit_status";
+        or throw_openssl_exit_status
+              error       => "OpenSSL exited with an error status",
+              exit_status => $openssl_exit_status;
 
     return $der;
 }
