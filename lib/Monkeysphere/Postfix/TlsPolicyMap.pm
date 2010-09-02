@@ -96,10 +96,8 @@ sub pem_to_der ($pem) {
 sub get_ssl_cert ($fqdn) {
     my $smtp = Net::SMTP->new($fqdn) or return;
     $smtp->starttls(SSL_verify_mode => 0);
-    $smtp->can('peer_certificate')
-        or X::Monkeysphere::Postfix::TlsPolicyMap::NoSTARTTLS->throw(
-            "It was not possible to setup a STARTTLS connection to $fqdn"
-        );
+    $smtp->can('peer_certificate') or throw_no_starttls
+        "It was not possible to setup a STARTTLS connection to $fqdn";
     $smtp->peer_certificate();
 }
 
@@ -116,7 +114,9 @@ sub to_nums ($str) {
 
 =cut
 sub cert_fingerprint ($ssl_cert, $digest) {
-    $digest =~ m/^(?:sha1|md5)$/ or return;
+    $digest =~ m/^(?:sha1|md5)$/
+        or throw_unknown_digest "Unknown digest $digest";
+
     my $x509 = Crypt::OpenSSL::X509->new_from_string(
         Net::SSLeay::PEM_get_string_X509($ssl_cert),
         Crypt::OpenSSL::X509::FORMAT_PEM,
@@ -126,9 +126,7 @@ sub cert_fingerprint ($ssl_cert, $digest) {
         when ('sha1') { return $x509->fingerprint_sha1() }
     }
 
-    X::Monkeysphere::Postfix::TlsPolicyMap::UnknownDigest->throw(
-        "Unknown digest $digest"
-    );
+    return;
 }
 
 =head2 reply_found
@@ -200,7 +198,7 @@ sub lookup ($self, $host) {
     }
     else {
         $self->log(4, "lookup: could not validate certificate for $host");
-        return; # FIXME: error class
+        throw_invalid_certificate "lookup: could not validate certificate for $host";
     }
 }
 
@@ -232,10 +230,9 @@ sub monkeysphere_validate ($self, $fqdn, $ssl_cert) {
         Content      => $postdata,
     );
 
+    # FIXME: add the response code to the thrown exception
     $response->is_success
-        or X::Monkeysphere::Postfix::TlsPolicyMap::MsvaConnectionError->throw(
-            "Error connecting to MSVA"
-        );
+        or throw_msva_connection_error "Error connecting to MSVA";
 
     my %result = %{decode_json($response->decoded_content)};
 
@@ -306,9 +303,7 @@ sub post_configure_hook ($self) {
     for my $setting qw/msva_host msva_port postfix_digest/ {
         # FIXME: error class
         defined $prop->{$setting}
-            or X::Monkeysphere::Postfix::TlsPolicyMap::Configuration->throw(
-                "The $setting option must be set."
-            );
+            or throw_config error => "The $setting option must be set.";
     }
 }
 

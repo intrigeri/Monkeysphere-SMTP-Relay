@@ -10,6 +10,7 @@ use strict;
 use Exception::Class (
     'X::Monkeysphere::Postfix::TlsPolicyMap::InvalidCertificate' => {
         description => 'The certificate could not be validated using Monkeysphere',
+        alias       => 'throw_invalid_certificate',
     }
 );
 

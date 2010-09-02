@@ -10,6 +10,7 @@ use strict;
 use Exception::Class (
     'X::Monkeysphere::Postfix::TlsPolicyMap::UnknownDigest' => {
         description => 'Unknown certificate digest',
+        alias       => 'throw_unknown_digest',
     }
 );
 

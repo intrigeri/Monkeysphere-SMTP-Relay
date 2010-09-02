@@ -10,6 +10,7 @@ use strict;
 use Exception::Class (
     'X::Monkeysphere::Postfix::TlsPolicyMap::NoSTARTTLS' => {
         description => 'It was not possible to setup a STARTTLS connection to the destination server',
+        alias       => 'throw_no_starttls',
     }
 );
 

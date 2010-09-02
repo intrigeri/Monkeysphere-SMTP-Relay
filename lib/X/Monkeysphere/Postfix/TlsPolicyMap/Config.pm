@@ -10,6 +10,7 @@ use strict;
 use Exception::Class (
     'X::Monkeysphere::Postfix::TlsPolicyMap::Config' => {
         description => 'Invalid configuration',
+        alias       => 'throw_config',
     }
 );
 
