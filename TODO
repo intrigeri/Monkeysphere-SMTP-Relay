@@ -4,4 +4,7 @@
 * write POD
 * throw exceptions built from a proper class to bundle error messages in
 * catch exceptions we throw
-* check what happens if no starttls is offered (MitM?)
+* add debug mode, silent a bit normal usage
+* make use of Net::Server's logging support
+* write an initscript
+* test on Lenny + pinning and accordingly adapt versioned dependencies
