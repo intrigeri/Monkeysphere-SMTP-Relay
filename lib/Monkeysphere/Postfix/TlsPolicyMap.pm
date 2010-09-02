@@ -337,20 +337,22 @@ sub process_request {
             my $fingerprint;
             eval { $fingerprint = $self->lookup($host) };
             if (catch my $err) {
-                my $log_level = 0;
                 if ($err->isa('X::Monkeysphere::Postfix::TlsPolicyMap::InvalidCertificate')) {
-                    $log_level = 1;
+                    reply_not_found $host;
+                    $self->log(2, "replying 500 (not found) for $host");
                 }
-                reply_error $err;
-                $self->log($log_level, $err);
+                else {
+                    reply_error $err;
+                    $self->log(0, $err);
+                }
             }
             elsif ($fingerprint) {
                 reply_found "fingerprint match=$fingerprint";
                 $self->log(2, "replying 200 (found) fingerprint match=$fingerprint for $host");
             }
             else {
-                reply_not_found $host;
-                $self->log(2, "replying 500 (not found) for $host");
+                reply_error $host;
+                $self->log(0, "replying 500 (not found) for $host; this shall no happen, please report a bug");
             }
         }
         else {
