@@ -11,8 +11,6 @@
 * write design documentation
 * Debian packaging
 * write POD
-* throw exceptions built from a proper class to bundle error messages in
-* catch exceptions we throw
 * write an initscript
 * test on Lenny + pinning and accordingly adapt versioned dependencies
 * check msva protocol version (see msva.protocol.README in msva-perl
