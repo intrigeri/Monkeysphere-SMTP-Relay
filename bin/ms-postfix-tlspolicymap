@@ -14,11 +14,29 @@ FIXME
 
 =head1 USAGE
 
-* Have a dedicated instance of the Monkeysphere validation agent running.
-* Have the ms-postfix-tlspolicymap daemon running.
-  Tell Postfix -via its "smtp_tls_policy_maps" option- to query
-  ms-postfix-tlspolicymap; see postconf(5) if you need to get more
-  details on how it works as a whole.
+First: have a dedicated instance of the Monkeysphere validation agent
+running.
+
+Then have the ms-postfix-tlspolicymap daemon running.
+
+Then tell Postfix to query ms-postfix-tlspolicymap; to achieve this
+main.cf must contain a line like this:
+
+    smtp_tls_policy_maps = tcp:localhost:PORT, ANY_OTHER_MAP, ...
+
+... replacing PORT with the port ms-postfix-tlspolicymap is listening
+on. See postconf(5) if you need to get more details on how it works as
+a whole.
+
+You will probably want to use a stronger digest algorithm than the
+default md5:
+
+    smtp_tls_fingerprint_digest = sha1
+
+ms-postfix-tlspolicymap autodetects this Postfix setting on startup
+and then automatically returns certificates fingerprints computed
+using the correct digest. It needs to be restarted when this setting
+is changed in Postfix configuration.
 
 =head1 OPTIONS
 
