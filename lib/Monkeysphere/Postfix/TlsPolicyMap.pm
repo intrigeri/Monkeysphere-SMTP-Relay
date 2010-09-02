@@ -229,11 +229,11 @@ sub monkeysphere_validate ($self, $fqdn, $ssl_cert) {
     my %result = %{decode_json($response->decoded_content)};
 
     unless ($result{valid}) {
-        $self->log(2, "msva replied: " . $result{message});
+        $self->log(2, "MSVA replied: " . $result{message});
         return;
     }
 
-    $self->log(3, "Validated certificate for $fqdn");
+    $self->log(4, "monkeysphere_validate: validated certificate for $fqdn");
     return 1;
 }
 
@@ -324,16 +324,24 @@ sub process_request {
     while (<STDIN>) {
         chomp;
         if (my ($host) = ($_ =~ /\A get \s ([^\n]+) \b/xms)) {
+            $self->log(3, "asked to validate $host");
             my $fingerprint;
             eval { $fingerprint = $self->lookup($host) };
             if (catch my $err) {
+                my $log_level = 1;
+                if ($err->isa('X::Monkeysphere::Postfix::TlsPolicyMap::NoSTARTTLS')) {
+                    $log_level = 0;
+                }
                 reply_error $err;
+                $self->log($log_level, $err);
             }
             elsif ($fingerprint) {
                 reply_found "fingerprint match=$fingerprint";
+                $self->log(2, "replying 200 (found) fingerprint match=$fingerprint for $host");
             }
             else {
                 reply_not_found $host;
+                $self->log(2, "replying 500 (not found) for $host");
             }
         }
         else {
