@@ -1,5 +1,5 @@
 * more detailed usage information
- - Postfix configuration snipplets
+ - Postfix configuration snippets
 * add functionality to prevent delivering to a given host unless its
   certificate was validated using Monkeysphere: list such hosts in a
   configuration file, prevent the connection from going further unless the
