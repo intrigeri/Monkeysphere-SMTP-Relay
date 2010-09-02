@@ -3,7 +3,12 @@ bin/ms-postfix-tlspolicymap
 Changes
 INSTALL
 lib/Monkeysphere/Postfix/TlsPolicyMap.pm
+lib/X/Monkeysphere/Postfix/TlsPolicyMap/Config.pm
+lib/X/Monkeysphere/Postfix/TlsPolicyMap/InvalidCertificate.pm
+lib/X/Monkeysphere/Postfix/TlsPolicyMap/MsvaConnectionError.pm
 lib/X/Monkeysphere/Postfix/TlsPolicyMap/NoSTARTTLS.pm
+lib/X/Monkeysphere/Postfix/TlsPolicyMap/OpenSSL.pm
+lib/X/Monkeysphere/Postfix/TlsPolicyMap/UnknownDigest.pm
 MANIFEST
 META.yml
 README
