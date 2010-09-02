@@ -331,7 +331,7 @@ sub process_request {
                 $err->isa('X::Monkeysphere::Postfix::TlsPolicyMap::NoSTARTTLS')
                     and reply_error $err->error;
             }
-            if ($fingerprint) {
+            elsif ($fingerprint) {
                 reply_found "fingerprint match=$fingerprint";
             }
             else {
