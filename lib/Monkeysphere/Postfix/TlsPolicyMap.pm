@@ -223,10 +223,8 @@ sub monkeysphere_validate ($self, $fqdn, $ssl_cert) {
         Content      => $postdata,
     );
 
-    unless ($response->is_success) {
-        warn "msva error";
-        return;
-    }
+    # FIXME: error class
+    $response->is_success or croak "Error connecting to MSVA";
 
     my %result = %{decode_json($response->decoded_content)};
 
