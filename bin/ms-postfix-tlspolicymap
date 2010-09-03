@@ -88,6 +88,22 @@ See Net::Server documentation for my details.
 
 =head1 FILES
 
+=head1 KNOWN ISSUES
+
+=head2 Per-MX certificates
+
+When trying to deliver a message to a given destination domain that
+has several highest-priority MX servers listed in the DNS,
+ms-postfix-tlspolicymap and the Postfix SMTP client can connect to
+different MX servers. If these MX servers offer different X.509
+certificates, the message delivery aborts because of non-matching
+fingerprints. Postfix will retry to deliver the message later; in the
+best case the same MX server will be used by Postfix SMTP client and
+ms-postfix-tlspolicymap during one of these attempts, and the message
+will eventually be delivered; however in the worst case, the failing
+situation will arise at every attempt and the message will eventually
+be rejected and its sender informed of it.
+
 =head1 AUTHOR
 
 Copyright (C) 2010 Ben Voui <intrigeri@boum.org>
