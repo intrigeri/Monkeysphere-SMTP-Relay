@@ -1,3 +1,5 @@
+* test the "Mandatory Monkeysphere validation for a list of domains"
+  guidelines
 * more detailed usage information
 * add functionality to prevent delivering to a given host unless its
   certificate was validated using Monkeysphere: list such hosts in a

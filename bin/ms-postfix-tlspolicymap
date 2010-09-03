@@ -50,6 +50,29 @@ and then automatically returns certificates fingerprints computed
 using the correct digest. It needs to be restarted when this setting
 is changed in Postfix configuration.
 
+=head2 Mandatory Monkeysphere validation for a list of domains
+
+Let us say you want to specify a list of domains mail cannot be
+delivered to unless their certificate is validated using Monkeysphere.
+
+First create an additional helper map (e.g.
+/etc/postfix/smtp_tls_mandatory_monkeysphere); add one line to it per
+domain Monkeysphere is to be made mandatory for; every such line is
+aimed at telling Postfix to verify an impossible condition:
+
+    DOMAIN.TLD    fingerprint match=FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF:FF
+
+Second, add this helper map to smtp_tls_policy_maps; e.g.:
+
+    smtp_tls_policy_maps = 
+        tcp:localhost:MS_POSTFIX_TLSPOLICYMAP_PORT,
+        hash:/etc/postfix/smtp_tls_mandatory_monkeysphere,
+        ANY_OTHER_MAP, ...
+
+This helper map needs to be listed immediately after the
+ms-postfix-tlspolicymap one to make sure it is taken into account
+before any other subsequent fallback map.
+
 =head1 OPTIONS
 
     --msva_host 127.0.0.1   Host the MSVA is running on.
