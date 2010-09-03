@@ -80,6 +80,8 @@ before any other subsequent fallback map.
 
 A bunch of common options are inherited from Net::Server such as:
 
+    --conf_file FILE        File where the configuration is read from.
+                            Default: /etc/monkeysphere/postfix-tlspolicymap.conf
     --port 12345            Local port/socket on which to bind.
     --host 127.0.0.1        Local host or addr upon which to bind port.
     --background            Fork into background after binding.
@@ -87,6 +89,20 @@ A bunch of common options are inherited from Net::Server such as:
 See Net::Server documentation for details.
 
 =head1 FILES
+
+=head2 /etc/monkeysphere/postfix-tlspolicymap.conf
+
+The daemon configuration is read on startup from the
+/etc/monkeysphere/postfix-tlspolicymap.conf file unless this default
+location is overriden using the --conf_file option.
+
+Any option available on the command line can be specified in the
+configuration file.
+
+The configuration file syntax is Net::Server's one e.g.:
+
+port 12345
+host 127.0.0.1
 
 =head1 KNOWN ISSUES
 

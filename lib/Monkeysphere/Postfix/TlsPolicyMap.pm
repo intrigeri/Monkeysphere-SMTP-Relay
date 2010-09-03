@@ -284,6 +284,7 @@ sub default_values {
     $postfix_digest = postfix_digest();
 
     return {
+        conf_file      => '/etc/monkeysphere/postfix-tlspolicymap.conf',
         postfix_digest => $postfix_digest,
         host           => 'localhost',
         msva_host      => $msva_host,

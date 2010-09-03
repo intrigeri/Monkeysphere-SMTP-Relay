@@ -11,6 +11,7 @@
   lookup in the next table? if 400 is suitable for our needs, better
   use it rather than a bad fingerprint
 * write design documentation
+* test configuration file
 * Debian packaging
 * write POD
 * write an initscript
