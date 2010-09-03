@@ -14,19 +14,31 @@ FIXME
 
 =head1 USAGE
 
-First: have a dedicated instance of the Monkeysphere validation agent
-running.
+=head2 Run the necessary daemons
 
-Then have the ms-postfix-tlspolicymap daemon running.
+Have the following daemons running:
 
-Then tell Postfix to query ms-postfix-tlspolicymap; to achieve this
-main.cf must contain a line like this:
+* a dedicated instance of the Monkeysphere validation agent
+* the ms-postfix-tlspolicymap.
 
-    smtp_tls_policy_maps = tcp:localhost:PORT, ANY_OTHER_MAP, ...
+Both must run under the same dedicated user, and probably only listen
+on the loopback interface.
 
-... replacing PORT with the port ms-postfix-tlspolicymap is listening
-on. See postconf(5) if you need to get more details on how it works as
-a whole.
+=head2 Enable Postfix to query ms-postfix-tlspolicymap
+
+Tell Postfix to query ms-postfix-tlspolicymap; this is achieved by
+adding/modifying the smtp_tls_policy_maps in /etc/postfix/main.cf so
+that it looks like this:
+
+    smtp_tls_policy_maps =
+        tcp:localhost:MS_POSTFIX_TLSPOLICYMAP_PORT,
+        ANY_OTHER_MAP, ...
+
+... replacing MS_POSTFIX_TLSPOLICYMAP_PORT with the port
+ms-postfix-tlspolicymap is listening on. See postconf(5) if you need
+to get more details on how it works as a whole.
+
+=head2 Use a stronger digest
 
 You will probably want to use a stronger digest algorithm than the
 default md5:
