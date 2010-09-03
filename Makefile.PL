@@ -16,6 +16,7 @@ requires(
     'File::Slurp'                => '9999.12',
     'JSON::XS'                   => '1.01',
     'LWP::UserAgent'             => '5.813',
+    'Net::Server::MSVA'          => '0',
     'Net::DNS::Resolver'         => '0.63',
     'Net::Server::Fork'          => '0.97',
     'Net::SSLGlue'               => '0.2',
