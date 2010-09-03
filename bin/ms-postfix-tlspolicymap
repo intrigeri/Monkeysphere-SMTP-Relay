@@ -84,7 +84,7 @@ A bunch of common options are inherited from Net::Server such as:
     --host 127.0.0.1        Local host or addr upon which to bind port.
     --background            Fork into background after binding.
 
-See Net::Server documentation for my details.
+See Net::Server documentation for details.
 
 =head1 FILES
 
