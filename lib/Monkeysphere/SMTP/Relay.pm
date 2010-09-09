@@ -3,52 +3,52 @@ use MooseX::StrictConstructor;
 
 class Monkeysphere::SMTP::Relay {
 
-    with 'MooseX::Daemonize';
-    with 'Monkeysphere::SMTP::HasChrome';
-    with 'Monkeysphere::SMTP::HasVerbose';
-    with 'MooseX::Getopt::Dashes';
+with 'MooseX::Daemonize';
+with 'Monkeysphere::SMTP::HasChrome';
+with 'Monkeysphere::SMTP::HasVerbose';
+with 'MooseX::Getopt::Dashes';
 
-    use 5.10.0;
+use 5.10.0;
 
-    use Carp;
-    use Data::Dumper::Concise;
-    use Net::SMTP::Server;
-    use Net::SMTP::Server::Client;
+use Carp;
+use Data::Dumper::Concise;
+use Net::SMTP::Server;
+use Net::SMTP::Server::Client;
 
-    has server => (
-        traits => [ 'NoGetopt' ],
-        is => 'ro',
-        isa => 'Net::SMTP::Server',
-        required => 1,
-        lazy_build => 1
-    );
+has server => (
+    traits => [ 'NoGetopt' ],
+    is => 'ro',
+    isa => 'Net::SMTP::Server',
+    required => 1,
+    lazy_build => 1
+);
 
-    has listen_addr => (
-        isa => 'Str',
-        is => 'ro',
-        required => 1,
-        default => 'localhost',
-    );
+has listen_addr => (
+    isa => 'Str',
+    is => 'ro',
+    required => 1,
+    default => 'localhost',
+);
 
-    has listen_port => (
-        isa => 'Int',
-        is => 'ro',
-        required => 1,
-        default => 10066,
-    );
+has listen_port => (
+    isa => 'Int',
+    is => 'ro',
+    required => 1,
+    default => 10066,
+);
 
-    has msva_host => (
-        isa => 'Str',
-        is => 'ro',
-        required => 1,
-        default => 'localhost',
-    );
+has msva_host => (
+    isa => 'Str',
+    is => 'ro',
+    required => 1,
+    default => 'localhost',
+);
 
-    has msva_port => (
-        isa => 'Int',
-        is => 'ro',
-        required => 1,
-    );
+has msva_port => (
+    isa => 'Int',
+    is => 'ro',
+    required => 1,
+);
 
 =head1 CONSTRUCTORS
 
