@@ -245,69 +245,6 @@ sub monkeysphere_validate ($self, $fqdn, $ssl_cert) {
     return 1;
 }
 
-=head2 options
-
-Add custom options to Net::Server ones.
-
-=cut
-sub options {
-    my $self     = shift;
-    my $prop     = $self->{server};
-    my $template = shift;
-
-    # setup options in the parent classes
-    $self->SUPER::options($template);
-
-    # add custom options
-    $prop->{msva_host} ||= undef;
-    $template->{msva_host} = \ $prop->{msva_host};
-
-    $prop->{msva_port} ||= undef;
-    $template->{msva_port} = \ $prop->{msva_port};
-
-    $prop->{postfix_digest} ||= undef;
-    $template->{postfix_digest} = \ $prop->{postfix_digest};
-}
-
-=head2 default_values
-
-Define default options values.
-
-=cut
-sub default_values {
-
-    my ($msva_host, $msva_port, $postfix_digest);
-
-    ($msva_host, $msva_port) = msva_environment();
-    $msva_host ||= 'localhost';
-
-    $postfix_digest = postfix_digest();
-
-    return {
-        conf_file      => '/etc/monkeysphere/postfix-tlspolicymap.conf',
-        postfix_digest => $postfix_digest,
-        host           => 'localhost',
-        msva_host      => $msva_host,
-        msva_port      => $msva_port,
-        # conf_file => '/etc/my_server.conf',
-    }
-}
-
-=head2 post_configure_hook
-
-Validate configuration.
-
-=cut
-sub post_configure_hook ($self) {
-    my $prop = $self->{'server'};
-
-    for my $setting qw/msva_host msva_port postfix_digest/ {
-        # FIXME: error class
-        defined $prop->{$setting}
-            or throw_config error => "The $setting option must be set.";
-    }
-}
-
 =head2 pre_loop_hook
 
 Display debug information before entering the main loop.

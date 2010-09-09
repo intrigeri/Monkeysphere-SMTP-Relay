@@ -1,8 +1,16 @@
 .perltidyrc
 bin/ms-postfix-tlspolicymap
+bin/ms-smtp-relay
 Changes
 INSTALL
 lib/Monkeysphere/Postfix/TlsPolicyMap.pm
+lib/Monkeysphere/SMTP/Chrome.pm
+lib/Monkeysphere/SMTP/HasChrome.pm
+lib/Monkeysphere/SMTP/HasLogger.pm
+lib/Monkeysphere/SMTP/HasVerbose.pm
+lib/Monkeysphere/SMTP/Logger.pm
+lib/Monkeysphere/SMTP/Relay.pm
+lib/MooseX/Types/LogLevel.pm
 lib/X/Monkeysphere/Postfix/TlsPolicyMap/Config.pm
 lib/X/Monkeysphere/Postfix/TlsPolicyMap/InvalidCertificate.pm
 lib/X/Monkeysphere/Postfix/TlsPolicyMap/MsvaConnectionError.pm

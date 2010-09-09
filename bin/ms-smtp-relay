@@ -1,0 +1,60 @@
+#!/usr/bin/perl
+
+=head1 NAME
+
+ms-smtp-relay - deliver email over SMTP with Monkeysphere support
+
+=head1 SYNOPSIS
+
+B<ms-smtp-relay> [options]
+
+=head1 DESCRIPTION
+
+FIXME
+
+=head1 USAGE
+
+FIXME
+
+=head1 OPTIONS
+
+FIXME
+
+=head1 FILES
+
+FIXME
+
+=head1 KNOWN ISSUES
+
+FIXME
+
+=head1 AUTHOR
+
+Copyright (C) 2010 Ben Voui <intrigeri@boum.org>
+
+Licensed under the GNU GPL version 3 or any later version.
+
+=cut
+
+use strict;
+use warnings;
+
+use FindBin;
+use lib "$FindBin::Bin/../lib";
+
+use 5.10.0;
+use Carp;
+
+use Monkeysphere::SMTP::Relay;
+
+my $daemon = Monkeysphere::SMTP::Relay->new_with_options();
+my ($command) = @{$daemon->extra_argv};
+defined $command || die "No command specified";
+
+$daemon->start   if $command eq 'start';
+$daemon->status  if $command eq 'status';
+$daemon->restart if $command eq 'restart';
+$daemon->stop    if $command eq 'stop';
+
+warn($daemon->status_message);
+exit($daemon->exit_code);
