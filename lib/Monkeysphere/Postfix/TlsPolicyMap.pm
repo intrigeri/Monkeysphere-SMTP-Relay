@@ -245,21 +245,6 @@ sub monkeysphere_validate ($self, $fqdn, $ssl_cert) {
     return 1;
 }
 
-=head2 pre_loop_hook
-
-Display debug information before entering the main loop.
-
-=cut
-sub pre_loop_hook ($self) {
-    my $msva_host      = $self->{server}->{msva_host};
-    my $msva_port      = $self->{server}->{msva_port};
-    my $postfix_digest = $self->{server}->{postfix_digest};
-
-    $self->log(2, "MSVA: http://$msva_host:$msva_port");
-    $self->log(2, "Postfix fingerprint digest: $postfix_digest");
-}
-
-
 =head2 process_request
 
 Main process loop.
