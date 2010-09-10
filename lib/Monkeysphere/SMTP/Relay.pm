@@ -263,6 +263,7 @@ method send_mail ($to, $from, $msg) {
         $smtp = Net::SMTP->new(
             $_,
             Hello => $self->ehlo,
+            Debug => $self->verbose eq 'debug' ? 1 : undef,
         );
         if ($smtp) {
             $mx = $_;
