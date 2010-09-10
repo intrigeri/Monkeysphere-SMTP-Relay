@@ -1,5 +1,5 @@
 ---
-abstract: 'tcp_tables daemon that adds Monkeysphere support to Postfix'
+abstract: 'server class to send mail over SMTP with Monkeysphere certificate validation'
 author:
   - 'Ben Voui, C<< <intrigeri at boum.org> >>'
   - 'Ben Voui <intrigeri@boum.org>'
@@ -16,7 +16,7 @@ license: gpl
 meta-spec:
   url: http://module-build.sourceforge.net/META-spec-v1.4.html
   version: 1.4
-name: Monkeysphere-Postfix-TlsPolicyMap
+name: Monkeysphere-SMTP-Relay
 no_index:
   directory:
     - inc
@@ -40,6 +40,7 @@ requires:
   Net::SSLeay: 1.35
   Net::Server::Fork: 0.97
   Net::Server::MSVA: 0
+  parent: 0
   perl: 5.10.0
   signatures: 0.05
   version: 0.77

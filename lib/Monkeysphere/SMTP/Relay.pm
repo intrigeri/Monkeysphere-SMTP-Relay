@@ -1,6 +1,24 @@
 use MooseX::Declare;
 use MooseX::StrictConstructor;
 
+
+=head1 NAME
+
+Monkeysphere::SMTP::Relay - server class to send mail over SMTP with Monkeysphere certificate validation
+
+=cut
+
+use version; our $VERSION = qv('0.01');
+
+
+=head1 SYNOPSIS
+
+    use Monkeysphere::SMTP::Relay;
+
+    See ms-smtp-relay for a real world usage example.
+
+=cut
+
 class Monkeysphere::SMTP::Relay {
 
 with 'MooseX::Daemonize';
@@ -11,9 +29,33 @@ with 'MooseX::Getopt::Dashes';
 use 5.10.0;
 
 use Carp;
+use Crypt::OpenSSL::X509;
+use Email::Address;
+use English;
+use Exception::Class::TryCatch;
 use Data::Dumper::Concise;
+use File::Slurp qw/slurp/;
+use IPC::Open2;
+use JSON::XS;
+use LWP::UserAgent;
+use Monkeysphere::SMTP::Client;
+use Net::DNS::Resolver;
 use Net::SMTP::Server;
-use Net::SMTP::Server::Client;
+use Net::SSLGlue::SMTP;
+use Net::SSLeay;
+use signatures;
+
+use X::Monkeysphere::SMTP::InvalidCertificate;
+use X::Monkeysphere::SMTP::MsvaConnectionError;
+use X::Monkeysphere::SMTP::NoMX;
+use X::Monkeysphere::SMTP::NoSMTP;
+use X::Monkeysphere::SMTP::NoSTARTTLS;
+use X::Monkeysphere::SMTP::OpenSSL;
+use X::Monkeysphere::SMTP::SMTPError;
+
+=head1 ATTRIBUTES
+
+=cut
 
 has server => (
     traits => [ 'NoGetopt' ],
@@ -50,6 +92,66 @@ has msva_port => (
     required => 1,
 );
 
+has lwp_ua => (
+    isa => 'LWP::UserAgent',
+    is => 'ro',
+    required => 1,
+    default => sub {
+        my $self = shift;
+        return LWP::UserAgent->new;
+    }
+);
+
+has resolver => (
+    isa => 'Net::DNS::Resolver',
+    is => 'ro',
+    required => 1,
+    default => sub {
+        my $self = shift;
+        return Net::DNS::Resolver->new;
+    }
+);
+
+has max_message_size => (
+    isa => 'Int',
+    is => 'ro',
+    required => 1,
+    default =>  10240000,
+);
+
+=head1 SUBROUTINES
+
+=head2 pem_to_der
+
+=cut
+sub pem_to_der ($pem) {
+    my @cmd = qw{openssl x509 -inform PEM -outform DER};
+    my $pid = open2(my $out, my $in, @cmd);
+    print {$in} $pem;
+    close $in;
+    my $der = slurp($out);
+    close $out;
+    waitpid($pid, 0);
+    my $openssl_exit_status = $? >> 8;
+    $openssl_exit_status == 0
+        or throw_openssl_exit_status
+              error       => "OpenSSL exited with an error status",
+              exit_status => $openssl_exit_status;
+
+    return $der;
+}
+
+
+=head2 to_nums
+
+=cut
+sub to_nums ($str) {
+    defined $str or return '';
+    my @nums = map { ord($_) } split(//, $str);
+    return \@nums;
+}
+
+
 =head1 CONSTRUCTORS
 
 =head2 BUILD
@@ -76,16 +178,141 @@ method _build_server {
     return $server;
 }
 
+
+=head2 @mxhosts = mxhosts($host)
+
+This method accepts a domain name as its argument.
+
+It returns an array of MX hosts in "priority" order or an empty array
+on error.
+
+=cut
+method mxhosts ($host) {
+    my %mxhosts;
+
+    foreach my $rr ($self->resolver->mx($host)) {
+        $mxhosts{$rr->exchange} = $rr->preference;
+    }
+
+    return sort { $mxhosts{$a} <=> $mxhosts{$b} } keys %mxhosts;
+}
+
+=head2 monkeysphere_validate
+
+=cut
+method monkeysphere_validate ($fqdn, $ssl_cert) {
+    defined $fqdn     or return;
+    defined $ssl_cert or return;
+
+    my $pem = Net::SSLeay::PEM_get_string_X509($ssl_cert);
+    my $der = pem_to_der($pem);
+
+    my $postdata = encode_json {
+        context => 'smtp',
+        peer    => $fqdn,
+        pkc     => { data => to_nums $der },
+    };
+
+    my $msva_host = $self->{msva_host};
+    my $msva_port = $self->{msva_port};
+
+    $self->debug("Querying MSVA");
+    my $response = $self->lwp_ua->post(
+        "http://$msva_host:$msva_port/reviewcert",
+        Content_Type => 'application/json',
+        Content      => $postdata,
+    );
+
+    $response->is_success
+        or throw_msva_connection_error "Error connecting to MSVA: " . $response->status_line;
+
+    my %result = %{decode_json($response->decoded_content)};
+
+    unless ($result{valid}) {
+        $self->info("MSVA replied: " . $result{message});
+        return;
+    }
+
+    $self->debug("monkeysphere_validate: validated certificate for $fqdn");
+    return 1;
+}
+
 =head2 send_mail
 
 =cut
-method send_mail {
-    shift;
-    my ($to, $from, $msg) = @_;
+method send_mail ($to, $from, $msg) {
 
-    say "to: " . Dumper($to) . "; from: $from";
+    $self->debug("Sending mail to: " . $to->address . ", from: $from");
+
+    my ($host) = $to->host;
+    my $head = 'To: '. $to->address ."\nFrom: ". $from ."\n";
+
+    my @mxhosts = $self->mxhosts($host)
+        or throw_no_mx "No MX server can be reached for $host";
+
+    my $smtp;
+    my $mx;
+    foreach(@mxhosts) {
+        $smtp = Net::SMTP->new($_);
+        if ($smtp) {
+            $mx = $_;
+            $self->debug("Connected to MX $mx");
+            last;
+        }
+    }
+
+    $smtp or throw_no_smtp "No SMTP connection can be setup to $mx";
+
+    $smtp->starttls(SSL_verify_mode => 0);
+    $smtp->can('peer_certificate') or throw_no_starttls
+        "It was not possible to setup a STARTTLS connection to $mx";
+
+    $self->debug("Established STARTTLS connection to $mx, checking certificate");
+
+    my $ssl_cert = $smtp->peer_certificate();
+    my $valid = $self->monkeysphere_validate($host, $ssl_cert);
+
+    if ($valid) {
+        # go on with the mail delivery
+        $self->debug("Successfully verified certificate for $host, going on with the delivery");
+        $smtp->mail($from)
+            or throw_smtp_error "SMTP error: failed to send the MAIL command";
+        $smtp->recipient($to->address)
+            or throw_smtp_error "SMTP error: failed to set the recipient";
+        $smtp->data()
+            or throw_smtp_error "SMTP error: failed to initiate the sending of data";
+        $smtp->datasend($head)
+            or throw_smtp_error "SMTP error: failed to send the head";
+        $smtp->datasend($msg)
+            or throw_smtp_error "SMTP error: failed to send the message";
+        $smtp->dataend()
+            or throw_smtp_error "SMTP error: failed to end data transmission";
+        $smtp->quit()
+            or throw_smtp_error "SMTP error: failed to send the QUIT command";
+    }
+    else {
+        # tell the sender the email cannot be delivered
+        $self->error("Could not validate certificate for $host");
+        throw_invalid_certificate "Could not validate certificate for $host";
+    }
 
     return;
+}
+
+=head2 reply_delivered
+
+=cut
+method reply_delivered ($client) {
+    $self->info("Delivered mail to " . $client->{TO});
+    $client->okay("Message delivered.");
+}
+
+=head2 reply_error
+
+=cut
+method reply_error ($client, $error) {
+    $self->error($error);
+    $client->fail("$error");
 }
 
 =head1 METHOD MODIFIERS
@@ -93,18 +320,19 @@ method send_mail {
 =head2 after is_daemon
 
 When the is_daemon attribute changes, accordingly set the syslog one.
+FIXME
 
 =cut
-after is_daemon ($newval?) {
-    if (defined $newval) {
-        if ($self->is_daemon && ! $self->foreground) {
-            $self->syslog(1);
-        }
-        else {
-            $self->syslog(0);
-        }
-    }
-}
+# after is_daemon ($newval?) {
+#     if (defined $newval) {
+#         if ($self->is_daemon && ! $self->foreground) {
+#             $self->syslog(1);
+#         }
+#         else {
+#             $self->syslog(0);
+#         }
+#     }
+# }
 
 =head2 after start
 
@@ -122,19 +350,79 @@ after start {
     while(my $conn = $self->server->accept()) {
         # Handle the client's connection and spawn off a new parser.
         # FIXME: use a fork() or a new thread
-        my $client = Net::SMTP::Server::Client->new($conn)
+        my $client = Monkeysphere::SMTP::Client->new($conn)
             or croak("Unable to handle client connection: $!\n");
 
-        # Process the client. This command will block until
-        # the connecting client completes the SMTP transaction.
-        $client->process or next;
+        $client->greet();
 
-        # FIXME: handle errors
-        $self->send_mail($client->{TO}, $client->{FROM}, $client->{MSG});
+        while ($client->get_message) {
+
+            if (length($client->{MSG}) > $self->max_message_size) {
+                $client->too_long;
+            }
+            else {
+
+                my @to_addresses = Email::Address->parse($client->{TO}->[0]);
+                my $to = $to_addresses[0];
+
+                eval { $self->send_mail($to, $client->{FROM}, $client->{MSG}) };
+                if (catch my $error) {
+                    $self->reply_error($client, $error);
+                }
+                else {
+                    $self->reply_delivered($client);
+                }
+            }
+        }
     }
 }
 
 } # end of the class
+
+
+=head1 AUTHOR
+
+Ben Voui, C<< <intrigeri at boum.org> >>
+
+=head1 BUGS
+
+Please report any bugs or feature requests to C<intrigeri at boum.org>.
+
+=head1 SUPPORT
+
+You can find documentation for this module with the perldoc command.
+
+    perldoc Monkeysphere::SMTP::Relay
+
+You can also look for information at:
+
+=over 4
+
+=item * Git
+
+L<git://n-t-h.org/Monkeysphere-Postfix-TlsPolicyMap>
+
+=item * Gitweb
+
+L<https://git.n-t-h.org/?p=Monkeysphere-Postfix-TlsPolicyMap>
+
+=item * Monkeysphere homepage
+
+L<http://web.monkeysphere.info/>
+
+=back
+
+
+=head1 ACKNOWLEDGEMENTS
+
+
+=head1 COPYRIGHT
+
+Copyright 2010 Ben Voui <intrigeri@boum.org>
+
+Licensed under the GNU GPL version 3 or any later version.
+
+=cut
 
 no MooseX::Declare;
 1; # end of Monkeysphere::SMTP::Relay

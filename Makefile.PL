@@ -1,7 +1,7 @@
 use inc::Module::Install;
 
-name     'Monkeysphere-Postfix-TlsPolicyMap';
-all_from 'lib/Monkeysphere/Postfix/TlsPolicyMap.pm';
+name     'Monkeysphere-SMTP-Relay';
+all_from 'lib/Monkeysphere/SMTP/Relay.pm';
 author   q{Ben Voui <intrigeri@boum.org>};
 license  'GPL-3+';
 
@@ -17,16 +17,17 @@ requires(
     'File::Slurp'                => '9999.12',
     'JSON::XS'                   => '1.01',
     'LWP::UserAgent'             => '5.813',
-    'Moose' => '0.54',
-    'MooseX::Daemonize' => '0.10',
-    'MooseX::Declare' => '0.32',
-    'MooseX::Getopt' => '0.18',
-    'MooseX::StrictConstructor' => '0.06',
+    'Moose'                      => '0.54',
+    'MooseX::Daemonize'          => '0.10',
+    'MooseX::Declare'            => '0.32',
+    'MooseX::Getopt'             => '0.18',
+    'MooseX::StrictConstructor'  => '0.06',
     'Net::Server::MSVA'          => '0',
     'Net::DNS::Resolver'         => '0.63',
     'Net::Server::Fork'          => '0.97',
     'Net::SSLGlue'               => '0.2',
     'Net::SSLeay'                => '1.35',
+    'parent'                     => '0',
     'signatures'                 => '0.05',
     'version'                    => '0.77',
 );
