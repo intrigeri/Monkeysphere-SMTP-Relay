@@ -108,7 +108,7 @@ sub get_message {
 	    return(defined($self->{MSG}));
     }
 
-    return undef;
+    return;
 }
 
 sub find_addresses {

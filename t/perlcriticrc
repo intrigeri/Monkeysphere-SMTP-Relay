@@ -1,2 +1,4 @@
 # We sometimes like being able to remove parenthesis.
 [-Subroutines::ProhibitSubroutinePrototypes]
+[TestingAndDebugging::RequireUseStrict]
+equivalent_modules = MooseX::Declare

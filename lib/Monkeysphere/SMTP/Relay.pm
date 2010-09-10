@@ -194,7 +194,7 @@ method mxhosts ($host) {
         $mxhosts{$rr->exchange} = $rr->preference;
     }
 
-    return sort { $mxhosts{$a} <=> $mxhosts{$b} } keys %mxhosts;
+    sort { $mxhosts{$a} <=> $mxhosts{$b} } keys %mxhosts;
 }
 
 =head2 monkeysphere_validate
