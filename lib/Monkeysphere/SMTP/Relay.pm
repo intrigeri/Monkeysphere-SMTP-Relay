@@ -323,16 +323,16 @@ When the is_daemon attribute changes, accordingly set the syslog one.
 FIXME
 
 =cut
-# after is_daemon ($newval?) {
-#     if (defined $newval) {
-#         if ($self->is_daemon && ! $self->foreground) {
-#             $self->syslog(1);
-#         }
-#         else {
-#             $self->syslog(0);
-#         }
-#     }
-# }
+after is_daemon ($newval?) {
+    if (defined $newval) {
+        if ($self->is_daemon && ! $self->foreground) {
+            $self->syslog(1);
+        }
+        else {
+            $self->syslog(0);
+        }
+    }
+}
 
 =head2 after start
 
