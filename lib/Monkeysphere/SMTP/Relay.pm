@@ -119,6 +119,13 @@ has max_message_size => (
     default =>  10240000,
 );
 
+has ehlo => (
+    isa => 'Str',
+    is => 'ro',
+    required => 1,
+    default => 'localhost',
+);
+
 =head1 SUBROUTINES
 
 =head2 pem_to_der
@@ -253,7 +260,10 @@ method send_mail ($to, $from, $msg) {
     my $smtp;
     my $mx;
     foreach(@mxhosts) {
-        $smtp = Net::SMTP->new($_);
+        $smtp = Net::SMTP->new(
+            $_,
+            Hello => $self->ehlo,
+        );
         if ($smtp) {
             $mx = $_;
             $self->debug("Connected to MX $mx");
@@ -275,6 +285,8 @@ method send_mail ($to, $from, $msg) {
     if ($valid) {
         # go on with the mail delivery
         $self->debug("Successfully verified certificate for $host, going on with the delivery");
+        $smtp->hello($self->ehlo)
+            or throw_smtp_error "SMTP error: failed to send EHLO command";
         $smtp->mail($from)
             or throw_smtp_error "SMTP error: failed to send the MAIL command";
         $smtp->recipient($to->address)
