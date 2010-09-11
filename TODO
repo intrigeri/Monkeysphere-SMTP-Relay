@@ -19,8 +19,6 @@
 * write POD
 * write an initscript
 * test on Lenny + pinning and accordingly adapt versioned dependencies
-* check msva protocol version (see msva.protocol.README in msva-perl
-  source)
 * cache results to improve email delivery speed? the XUL extension seems to
   maintain an internal cache
 * use [dest_domain] or dest_domain as the lookup key?

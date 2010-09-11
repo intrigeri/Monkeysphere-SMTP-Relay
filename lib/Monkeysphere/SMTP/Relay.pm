@@ -201,6 +201,37 @@ method mxhosts ($host) {
     sort { $mxhosts{$a} <=> $mxhosts{$b} } keys %mxhosts;
 }
 
+=head2 msva_status
+
+=cut
+method msva_status ($key) {
+    my $msva_host = $self->{msva_host};
+    my $msva_port = $self->{msva_port};
+
+    my $response = $self->lwp_ua->get("http://$msva_host:$msva_port/");
+
+    $response->is_success
+        or throw_msva_connection_error "Error connecting to MSVA: " . $response->status_line;
+
+    my %result = %{decode_json($response->decoded_content)};
+
+    return $result{$key};
+}
+
+=head2 msva_is_available
+
+=cut
+method msva_is_available {
+    return $self->msva_status('available');
+}
+
+=head2 msva_protoversion
+
+=cut
+method msva_protoversion {
+    return $self->msva_status('available');
+}
+
 =head2 monkeysphere_validate
 
 =cut
@@ -356,6 +387,16 @@ after start {
     my $msva_port      = $self->{msva_port};
 
     $self->info("MSVA: http://$msva_host:$msva_port");
+
+    $self->debug("Querying MSVA availability");
+    $self->msva_is_available()
+        or croak "MSVA tells us it is not available";
+    $self->debug("MSVA tells us it is available");
+    $self->debug("Querying MSVA protocol version");
+    my $msva_protoversion = $self->msva_protoversion();
+    $self->debug("MSVA is using protocol version $msva_protoversion");
+    $msva_protoversion == 1
+        or croak "MSVA protocol version mismatch: we know v1 but MSVA is using $msva_protoversion";
 
     while(my $conn = $self->server->accept()) {
         # Handle the client's connection and spawn off a new parser.
