@@ -9,7 +9,7 @@ use Module::Pluggable::Object;
 eval { require Win32; };
 
 # progs
-my @progs=File::Spec->catfile("bin", "ms-postfix-tlspolicymap");
+my @progs=File::Spec->catfile("bin", "ms-smtp-relay");
 foreach my $file (@progs) {
         Test::More::ok(system("perl -c $file") eq 0, $file);
 }
@@ -17,8 +17,8 @@ foreach my $file (@progs) {
 # libs
 my $finder = Module::Pluggable::Object->new(
                search_path => [
-                   'Monkeysphere::Postfix::TlsPolicyMap',
-                   'X::Monkeysphere::Postfix::TlsPolicyMap',
+                   'Monkeysphere::SMTP',
+                   'X::Monkeysphere::SMTP',
                ],
              );
 foreach my $class (grep !/\.ToDo/,

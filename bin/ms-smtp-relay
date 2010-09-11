@@ -1,0 +1,119 @@
+#!/usr/bin/perl
+
+=head1 NAME
+
+ms-smtp-relay - SMTP email delivery agent with Monkeysphere support
+
+=head1 SYNOPSIS
+
+B<ms-smtp-relay> (start|status|restart|stop) [options]
+
+=head1 DESCRIPTION
+
+ms-smtp-relay is a SMTP email delivery proxy that uses Monkeysphere
+for certificate validation.
+
+One tells her MTA to use ms-smtp-relay instead of its usual smtp
+remote delivery agent for a given set of domains email cannot be
+delivered to unless their certificate is validated using Monkeysphere.
+
+=head1 USAGE
+
+=head2 Run the necessary daemons
+
+FIXME
+
+Have the following daemons running:
+
+* a dedicated instance of the Monkeysphere validation agent
+* the ms-smtp-relay daemon.
+
+Both must run under the same dedicated user. For security reasons,
+both must be setup to listen on the loopback interface only.
+
+=head2 Tell your MTA to use ms-smtp-relay for outgoing email
+
+It should only attempt to deliver one message at a time, with only one
+recipient in the RCPT TO.
+
+=head3 Postfix
+
+* Add a monkeysphere service to /etc/postfix/master.cf
+
+	monkeysphere unix  -       -       -       -       -    smtp
+
+* Setup a transport map so that ms-smtp-relay is used to send mail to
+  domains that need mandatory Monkeysphere validation.
+
+  In /etc/postfix/main.cf
+
+	transport_maps = hash:/etc/postfix/monkeysphere-transport
+	monkeysphere_destination_recipient_limit = 1
+
+  In /etc/postfix/monkeysphere-transport
+
+	example.com	monkeysphere:127.0.0.1:10066
+	example.net	monkeysphere:127.0.0.1:10066
+
+=head3 Other MTA
+
+Tell us! Beware: only one recipient must be specified per message delivery.
+
+=head1 OPTIONS
+
+    --usage, --help, -?, -h   Display usage information
+    --verbose, -v             Verbosity/logging level:
+                              fatal, error, warn, info, debug, trace
+    --listen-addr             The network addresses this program receives mail on
+    --listen-port             The TCP port this program receives mail on
+    --msva-host               The network address used to connect to the MSVA
+    --msva-port               The TCP port used to connect to the MSVA
+    --max-message-size        Messages bigger than this are rejected (bytes)
+    --ehlo                    The hostname sent by our EHLO command to remote servers
+    --ciphers                 The list of SSL ciphers that can be used
+    --ssl-version             'SSLv2/3', 'SSLv2', 'SSLv3', or 'TLSv1'
+    -f, --foreground          Do not fork into background
+    --pidfile                 File where the daemon PID shall be written
+    --pidbase                 Directory where the daemon PID file
+                              shall be written
+
+=head1 FILES
+
+FIXME: configuration file
+
+=head1 KNOWN ISSUES
+
+* The documented Postfix service configuration is clearly suboptimal.
+* Setting monkeysphere_destination_recipient_limit to 1 is probably a resource
+  hog in some situations.
+
+=head1 AUTHOR
+
+Copyright (C) 2010 Ben Voui <intrigeri@boum.org>
+
+Licensed under the GNU GPL version 3 or any later version.
+
+=cut
+
+use strict;
+use warnings;
+
+use FindBin;
+use lib "$FindBin::Bin/../lib";
+
+use 5.10.0;
+use Carp;
+
+use Monkeysphere::SMTP::Relay;
+
+my $daemon = Monkeysphere::SMTP::Relay->new_with_options();
+my ($command) = @{$daemon->extra_argv};
+defined $command || die "No command specified";
+
+$daemon->start   if $command eq 'start';
+$daemon->status  if $command eq 'status';
+$daemon->restart if $command eq 'restart';
+$daemon->stop    if $command eq 'stop';
+
+warn($daemon->status_message);
+exit($daemon->exit_code);

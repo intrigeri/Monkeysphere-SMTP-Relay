@@ -2,8 +2,8 @@ For a Debian (Squeeze or newer) system, the dependencies are listed
 the debian/control file. A Debian package can be built using debuild
 or similar.
 
-To install this program on non-Debian systems, run the following
-commands:
+To install this program on non-Debian systems, make sure msva-perl (>= 0.3)
+is installed and run the following commands:
 
 	perl Makefile.PL
 	make

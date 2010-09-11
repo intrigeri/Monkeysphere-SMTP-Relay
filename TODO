@@ -1,24 +1,19 @@
-* more detailed usage information
- - Postfix configuration snipplets
-* add functionality to prevent delivering to a given host unless its
-  certificate was validated using Monkeysphere: list such hosts in a
-  configuration file, prevent the connection from going further unless the
-  cert is validated
-* if certificate is revoked, prevent the connection from going further
-* to tell Postfix to abort the connection: use 200 with a bad fingerprint
-  or 400 with an error message? what does Postfix do on error? does it
-  lookup in the next table? if 400 is suitable for our needs, better
-  use it rather than a bad fingerprint
+* rename the Git repository and adapt documentation
+* fix licence/copyright: ::Client was cargo-culted from Net-SMTP-Server-Client2
+* write and test guidelines for "Mandatory Monkeysphere validation for a list of domains"
+* write usage information: command line options, configuration file, ...
+* write design documentation
+* hide some attributes from the --help / man / config file
 * Debian packaging
 * write POD
-* throw exceptions built from a proper class to bundle error messages in
-* catch exceptions we throw
-* add debug mode, silent a bit normal usage
-* make use of Net::Server's logging support
 * write an initscript
 * test on Lenny + pinning and accordingly adapt versioned dependencies
-* check msva protocol version (see msva.protocol.README in msva-perl
-  source)
-* cache results to improve email delivery speed?
-* use [dest_domain] or dest_domain as the lookup key?
-* use taint mode
+* use taint mode?
+
+
+Not to do
+=========
+
+* cache results to improve email delivery speed? the XUL extension seems to
+  maintain an internal cache
+  => nope. Add caching functionality to MSVA instead
