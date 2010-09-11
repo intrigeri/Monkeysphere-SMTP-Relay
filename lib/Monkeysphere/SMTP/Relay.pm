@@ -543,7 +543,8 @@ L<http://web.monkeysphere.info/>
 
 Copyright 2010 Ben Voui <intrigeri@boum.org>
 
-Licensed under the GNU GPL version 3 or any later version.
+This module is free software; you can redistribute it and/or modify it
+under the same terms as Perl itself.
 
 =cut
 

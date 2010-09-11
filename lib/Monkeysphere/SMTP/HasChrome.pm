@@ -33,7 +33,8 @@ role Monkeysphere::SMTP::HasChrome with MooseX::Getopt::Dashes {
 
 Copyright 2010 intrigeri <intrigeri@boum.org>
 
-Licensed under the GNU GPL version 3 or any later version.
+This module is free software; you can redistribute it and/or modify it
+under the same terms as Perl itself.
 
 =cut
 

@@ -3,7 +3,7 @@ use inc::Module::Install;
 name     'Monkeysphere-SMTP-Relay';
 all_from 'lib/Monkeysphere/SMTP/Relay.pm';
 author   q{Ben Voui <intrigeri@boum.org>};
-license  'GPL-3+';
+license  'perl';
 
 build_requires(
 );
@@ -38,7 +38,7 @@ test_requires (
 );
 
 resources(
-    'license'    => 'http://www.gnu.org/licenses/gpl.html',
+    'license'    => 'http://dev.perl.org/licenses/',
     'repository' => 'git://n-t-h.org/Monkeysphere-SMTP-Relay',
     'homepage'   => 'https://git.n-t-h.org/?p=Monkeysphere-SMTP-Relay',
 );
