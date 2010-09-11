@@ -1,6 +1,6 @@
-=head1 X::Monkeysphere::Postfix::SMTP::SMTPError
+=head1 X::Monkeysphere::SMTP::SMTPError
 
-X::Monkeysphere::Postfix::SMTP::SMTPError - SMTPError exception class
+X::Monkeysphere::SMTP::SMTPError - SMTPError exception class
 
 =cut
 
@@ -8,7 +8,7 @@ use warnings;
 use strict;
 
 use Exception::Class (
-    'X::Monkeysphere::Postfix::SMTP::SMTPError' => {
+    'X::Monkeysphere::SMTP::SMTPError' => {
         description => 'SMTP error',
         fields      => [ 'code' ],
         alias       => 'throw_smtp_error',

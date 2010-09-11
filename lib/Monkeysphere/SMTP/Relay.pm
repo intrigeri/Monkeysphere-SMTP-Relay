@@ -523,11 +523,11 @@ You can also look for information at:
 
 =item * Git
 
-L<git://n-t-h.org/Monkeysphere-Postfix-TlsPolicyMap>
+L<git://n-t-h.org/Monkeysphere-SMTP-Relay>
 
 =item * Gitweb
 
-L<https://git.n-t-h.org/?p=Monkeysphere-Postfix-TlsPolicyMap>
+L<https://git.n-t-h.org/?p=Monkeysphere-SMTP-Relay>
 
 =item * Monkeysphere homepage
 

@@ -39,8 +39,8 @@ test_requires (
 
 resources(
     'license'    => 'http://www.gnu.org/licenses/gpl.html',
-    'repository' => 'git://n-t-h.org/Monkeysphere-Postfix-TlsPolicyMap',
-    'homepage'   => 'https://git.n-t-h.org/?p=Monkeysphere-Postfix-TlsPolicyMap',
+    'repository' => 'git://n-t-h.org/Monkeysphere-SMTP-Relay',
+    'homepage'   => 'https://git.n-t-h.org/?p=Monkeysphere-SMTP-Relay',
 );
 
 install_script glob('bin/*');
