@@ -1,21 +1,28 @@
 Format-Specification: http://svn.debian.org/wsvn/dep/web/deps/dep5.mdwn?op=file&rev=135
 Maintainer: Ben Voui <intrigeri@boum.org>
-Source: https://git.n-t-h.org/?p=Monkeysphere-Postfix-TlsPolicyMap
-Name: Monkeysphere-Postfix-TlsPolicyMap
+Source: https://git.n-t-h.org/?p=Monkeysphere-SMTP-Relay
+Name: Monkeysphere-SMTP-Relay
 
 Files: *
 Copyright: Ben Voui <intrigeri@boum.org>
-License: GPL-3+
+License: Artistic or GPL-1+
 
 Files: debian/*
 Copyright: 2010, Ben Voui <intrigeri@boum.org>
-License: GPL-3+
+License: Artistic or GPL-1+
 
-License: GPL-3+
+License: Artistic
+ This program is free software; you can redistribute it and/or modify
+ it under the terms of the Artistic License, which comes with Perl.
+ .
+ On Debian GNU/Linux systems, the complete text of the Artistic License
+ can be found in `/usr/share/common-licenses/Artistic'.
+
+License: GPL-1+
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
- the Free Software Foundation; version 3 dated June, 2007, or (at your
- option) any later version.
+ the Free Software Foundation; either version 1, or (at your option)
+ any later version.
  .
- On Debian GNU/Linux systems, the complete text of version 3 of the GNU
- General Public License can be found in `/usr/share/common-licenses/GPL-3'.
+ On Debian GNU/Linux systems, the complete text of version 1 of the
+ General Public License can be found in `/usr/share/common-licenses/GPL-1'.
