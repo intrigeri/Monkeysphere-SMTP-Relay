@@ -125,7 +125,8 @@ sub okay {
 
 sub fail {
 	my $self = shift;
-	$self -> _put("554 @_");
+	my $code = shift;
+	$self -> _put("$code @_");
 }
 
 sub too_long {

@@ -15,7 +15,7 @@ use Exception::Class (
 
     'X::Monkeysphere::Postfix::SMTP::OpenSSL::ExitStatus' => {
         description => 'OpenSSL exited with an error status',
-        fields      => [ 'exit_status' ],
+        fields      => [ 'code', 'exit_status' ],
         alias       => 'throw_openssl_exit_status',
     },
 );

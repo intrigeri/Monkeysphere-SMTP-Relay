@@ -10,6 +10,7 @@ use strict;
 use Exception::Class (
     'X::Monkeysphere::Postfix::SMTP::SMTPError' => {
         description => 'SMTP error',
+        fields      => [ 'code' ],
         alias       => 'throw_smtp_error',
     }
 );

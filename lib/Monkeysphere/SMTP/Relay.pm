@@ -164,6 +164,7 @@ sub pem_to_der ($pem) {
     my $openssl_exit_status = $? >> 8;
     $openssl_exit_status == 0
         or throw_openssl_exit_status
+              code        => 421,
               error       => "OpenSSL exited with an error status",
               exit_status => $openssl_exit_status;
 
@@ -236,7 +237,9 @@ method msva_status ($key) {
     my $response = $self->lwp_ua->get("http://$msva_host:$msva_port/");
 
     $response->is_success
-        or throw_msva_connection_error "Error connecting to MSVA: " . $response->status_line;
+        or throw_msva_connection_error
+              code  => 421,
+              error => "Error connecting to MSVA: " . $response->status_line;
 
     my %result = %{decode_json($response->decoded_content)};
 
@@ -284,7 +287,8 @@ method monkeysphere_validate ($fqdn, $ssl_cert) {
     );
 
     $response->is_success
-        or throw_msva_connection_error "Error connecting to MSVA: " . $response->status_line;
+        or throw_msva_connection_error
+              "Error connecting to MSVA: " . $response->status_line;
 
     my %result = %{decode_json($response->decoded_content)};
 
@@ -319,7 +323,9 @@ method send_mail ($to, $from, $msg) {
     my $head = 'To: '. $to->address ."\nFrom: ". $from ."\n";
 
     my @mxhosts = $self->mxhosts($host)
-        or throw_no_mx "No MX server can be reached for $host";
+        or throw_no_mx
+              code  => 421,
+              error => "No MX server can be reached for $host";
 
     my $smtp;
     my $mx;
@@ -336,11 +342,15 @@ method send_mail ($to, $from, $msg) {
         }
     }
 
-    $smtp or throw_no_smtp "No SMTP connection can be setup to $mx";
+    $smtp or throw_no_smtp
+        code  => 421,
+        error => "No SMTP connection can be setup to $mx";
 
     $smtp->starttls(SSL_verify_mode => 0, $self->ssl_opts);
-    $smtp->can('peer_certificate') or throw_no_starttls
-        "It was not possible to setup a STARTTLS connection to $mx";
+    $smtp->can('peer_certificate')
+        or throw_no_starttls
+            code  => 421,
+            error => "It was not possible to setup a STARTTLS connection to $mx";
 
     $self->debug("Established STARTTLS connection to $mx, checking certificate");
 
@@ -350,27 +360,46 @@ method send_mail ($to, $from, $msg) {
     if ($valid) {
         # go on with the mail delivery
         $self->debug("Successfully verified certificate for $host, going on with the delivery");
+        # FIXME: factorize (e.g. with a Net::SMTP subclass that makes commands fatal)
         $smtp->hello($self->ehlo)
-            or throw_smtp_error "SMTP error: failed to send EHLO command";
+            or throw_smtp_error
+                code  => $smtp->code(),
+                error => "SMTP error: failed to send EHLO command: " . $smtp->message();
         $smtp->mail($from)
-            or throw_smtp_error "SMTP error: failed to send the MAIL command";
+            or throw_smtp_error
+                code  => $smtp->code(),
+                error => "SMTP error: failed to send the MAIL command: " . $smtp->message();
         $smtp->recipient($to->address)
-            or throw_smtp_error "SMTP error: failed to set the recipient";
+            or throw_smtp_error
+                code  => $smtp->code(),
+                error => "SMTP error: failed to set the recipient: " . $smtp->message();
         $smtp->data()
-            or throw_smtp_error "SMTP error: failed to initiate the sending of data";
+            or throw_smtp_error
+                code  => $smtp->code(),
+                error => "SMTP error: failed to initiate the sending of data: " . $smtp->message();
         $smtp->datasend($head)
-            or throw_smtp_error "SMTP error: failed to send the head";
+            or throw_smtp_error
+                code  => $smtp->code(),
+                error => "SMTP error: failed to send the head: " . $smtp->message();
         $smtp->datasend($msg)
-            or throw_smtp_error "SMTP error: failed to send the message";
+            or throw_smtp_error
+                code  => $smtp->code(),
+                error => "SMTP error: failed to send the message: " . $smtp->message();
         $smtp->dataend()
-            or throw_smtp_error "SMTP error: failed to end data transmission";
+            or throw_smtp_error
+                code  => $smtp->code(),
+                error => "SMTP error: failed to end data transmission: " . $smtp->message();
         $smtp->quit()
-            or throw_smtp_error "SMTP error: failed to send the QUIT command";
+            or throw_smtp_error
+                code  => $smtp->code(),
+                error => "SMTP error: failed to send the QUIT command: " . $smtp->message();
     }
     else {
         # tell the sender the email cannot be delivered
         $self->error("Could not validate certificate for $host");
-        throw_invalid_certificate "Could not validate certificate for $host";
+        throw_invalid_certificate
+            code  => 421,
+            error => "Could not validate certificate for $host";
     }
 
     return;
@@ -389,7 +418,12 @@ method reply_delivered ($client) {
 =cut
 method reply_error ($client, $error) {
     $self->error($error);
-    $client->fail("$error");
+    if ($error->can('code')) {
+        $client->fail($error->code, "$error");
+    }
+    else {
+        $client->fail(554, "$error");
+    }
 }
 
 =head1 METHOD MODIFIERS
