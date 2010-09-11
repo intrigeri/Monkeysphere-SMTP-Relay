@@ -63,6 +63,7 @@ has server => (
 );
 
 has listen_addr => (
+    documentation => 'The network addresses this program receives mail on.',
     isa => 'Str',
     is => 'ro',
     required => 1,
@@ -70,6 +71,7 @@ has listen_addr => (
 );
 
 has listen_port => (
+    documentation => 'The TCP port this program receives mail on.',
     isa => 'Int',
     is => 'ro',
     required => 1,
@@ -77,6 +79,7 @@ has listen_port => (
 );
 
 has msva_host => (
+    documentation => 'The network address used to connect to the MSVA.',
     isa => 'Str',
     is => 'ro',
     required => 1,
@@ -84,12 +87,14 @@ has msva_host => (
 );
 
 has msva_port => (
+    documentation => 'The TCP port used to connect to the MSVA.',
     isa => 'Int',
     is => 'ro',
     required => 1,
 );
 
 has lwp_ua => (
+    traits => [ 'NoGetopt' ],
     isa => 'LWP::UserAgent',
     is => 'ro',
     required => 1,
@@ -100,6 +105,7 @@ has lwp_ua => (
 );
 
 has resolver => (
+    traits => [ 'NoGetopt' ],
     isa => 'Net::DNS::Resolver',
     is => 'ro',
     required => 1,
@@ -110,6 +116,7 @@ has resolver => (
 );
 
 has max_message_size => (
+    documentation => 'Messages bigger than this are rejected (bytes).',
     isa => 'Int',
     is => 'ro',
     required => 1,
@@ -117,6 +124,7 @@ has max_message_size => (
 );
 
 has ehlo => (
+    documentation => 'The hostname sent by our EHLO command to remote servers.',
     isa => 'Str',
     is => 'ro',
     required => 1,
