@@ -1,4 +1,3 @@
-* review used/unused dependencies of ::Relay
 * rename the Git repository and adapt documentation
 * fix licence/copyright: ::Client was cargo-culted from Net-SMTP-Server-Client2
 * test the "Mandatory Monkeysphere validation for a list of domains"
