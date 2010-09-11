@@ -2,23 +2,66 @@
 
 =head1 NAME
 
-ms-smtp-relay - deliver email over SMTP with Monkeysphere support
+ms-smtp-relay - SMTP email delivery agent with Monkeysphere support
 
 =head1 SYNOPSIS
 
-B<ms-smtp-relay> [options]
+B<ms-smtp-relay> (start|status|restart|stop) [options]
 
 =head1 DESCRIPTION
 
-FIXME
+ms-smtp-relay is a SMTP email delivery proxy that uses Monkeysphere
+for certificate validation.
+
+One tells her MTA to use ms-smtp-relay instead of its usual smtp
+remote delivery agent for a given set of domains email cannot be
+delivered to unless their certificate is validated using Monkeysphere.
 
 =head1 USAGE
+
+=head2 Run the necessary daemons
+
+Have the following daemons running:
+
+* a dedicated instance of the Monkeysphere validation agent
+* the ms-smtp-relay daemon.
+
+Both must run under the same dedicated user. For security reasons,
+both must be setup to listen on the loopback interface only.
+
+=head2 Tell your MTA to use ms-smtp-relay for outgoing email
+
+=head3 Postfix
+
+FIXME
+
+* Add a ms-smtp-relay service to master.cf
+* Setup a transport map so that ms-smtp-relay is used to send mail to
+  domains that need mandatory Monkeysphere validation.
+
+=head3 Other MTA
 
 FIXME
 
 =head1 OPTIONS
 
 FIXME
+
+    --usage, --help, -?, -h   Display usage information
+    --verbose, -v             Verbosity/logging level:
+                              fatal, error, warn, info, debug, trace
+    --listen-addr             The network addresses this program receives mail on
+    --listen-port             The TCP port this program receives mail on
+    --msva-host               The network address used to connect to the MSVA
+    --msva-port               The TCP port used to connect to the MSVA
+    --max-message-size        Messages bigger than this are rejected (bytes)
+    --ehlo                    The hostname sent by our EHLO command to remote servers
+    --ciphers                 The list of SSL ciphers that can be used
+    --ssl-version             'SSLv2/3', 'SSLv2', 'SSLv3', or 'TLSv1'
+    -f, --foreground          Do not fork into background
+    --pidfile                 File where the daemon PID shall be written
+    --pidbase                 Directory where the daemon PID file
+                              shall be written
 
 =head1 FILES
 
