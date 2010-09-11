@@ -1,7 +1,4 @@
-* rename the Git repository and adapt documentation
-* fix licence/copyright: ::Client was cargo-culted from Net-SMTP-Server-Client2
-* write and test guidelines for "Mandatory Monkeysphere validation for a list of domains"
-* write usage information: command line options, configuration file, ...
+* write configuration file documentation
 * write design documentation
 * hide some attributes from the --help / man / config file
 * Debian packaging
@@ -9,7 +6,6 @@
 * write an initscript
 * test on Lenny + pinning and accordingly adapt versioned dependencies
 * use taint mode?
-
 
 Not to do
 =========
