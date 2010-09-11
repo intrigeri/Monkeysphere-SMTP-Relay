@@ -8,6 +8,12 @@
 * write POD
 * write an initscript
 * test on Lenny + pinning and accordingly adapt versioned dependencies
+* use taint mode?
+
+
+Not to do
+=========
+
 * cache results to improve email delivery speed? the XUL extension seems to
   maintain an internal cache
-* use taint mode?
+  => nope. Add caching functionality to MSVA instead
