@@ -131,6 +131,23 @@ has ehlo => (
     default => 'localhost',
 );
 
+has ciphers => (
+    documentation => 'The list of SSL ciphers that can be used.',
+    isa => 'Str',
+    is => 'ro',
+    required => 1,
+    default => 'HIGH',
+);
+
+has ssl_version => (
+    documentation => "'SSLv2/3', 'SSLv2', 'SSLv3', or 'TLSv1'",
+    isa => 'Str',
+    is => 'ro',
+    required => 1,
+    default => 'SSLv2/3',
+);
+
+
 =head1 SUBROUTINES
 
 =head2 pem_to_der
@@ -280,6 +297,17 @@ method monkeysphere_validate ($fqdn, $ssl_cert) {
     return 1;
 }
 
+=head2 ssl_opts
+
+=cut
+method ssl_opts {
+    my %ssl_param = (
+        ciphers     => "SSL_cipher_list",
+        ssl_version => "SSL_version",
+    );
+    map { $ssl_param{$_} => $self->$_ } (keys %ssl_param);
+}
+
 =head2 send_mail
 
 =cut
@@ -310,7 +338,7 @@ method send_mail ($to, $from, $msg) {
 
     $smtp or throw_no_smtp "No SMTP connection can be setup to $mx";
 
-    $smtp->starttls(SSL_verify_mode => 0);
+    $smtp->starttls(SSL_verify_mode => 0, $self->ssl_opts);
     $smtp->can('peer_certificate') or throw_no_starttls
         "It was not possible to setup a STARTTLS connection to $mx";
 
@@ -395,6 +423,8 @@ after start {
     my $msva_port      = $self->{msva_port};
 
     $self->info("MSVA: http://$msva_host:$msva_port");
+    $self->info("Using SSL version " . $self->ssl_version);
+    $self->info("Using SSL ciphers " . $self->ciphers);
 
     $self->debug("Querying MSVA availability");
     $self->msva_is_available()
