@@ -11,7 +11,7 @@ Have a look to Monkeysphere::SMTP::Relay for a full-blown real life usage exampl
 =cut
 
 use MooseX::Declare;
-# use MooseX::StrictConstructor;
+use MooseX::StrictConstructor;
 
 class Monkeysphere::SMTP::Chrome {
 
