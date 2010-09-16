@@ -112,10 +112,7 @@ has resolver => (
     isa => 'Net::DNS::Resolver',
     is => 'ro',
     required => 1,
-    default => sub {
-        my $self = shift;
-        return Net::DNS::Resolver->new;
-    }
+    lazy_build => 1,
 );
 
 has max_message_size => (
@@ -209,6 +206,13 @@ method _build_server {
     my $server = Net::SMTP::Server->new($self->listen_addr, $self->listen_port)
         or croak("Unable to build Net::SMTP::Server object: $!\n");
     return $server;
+}
+
+method _build_resolver {
+    my $resolver = Net::DNS::Resolver->new(
+        debug => $self->verbose eq 'debug' ? 1 : undef,
+    );
+    return $resolver;
 }
 
 
