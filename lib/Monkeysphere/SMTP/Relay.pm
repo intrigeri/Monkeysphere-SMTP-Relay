@@ -42,6 +42,9 @@ use Net::SSLGlue::SMTP;
 use Net::SSLeay;
 use signatures;
 
+use MooseX::Types::EmailAddress;
+use MooseX::Types::MonkeysphereSMTPClient;
+
 use X::Monkeysphere::SMTP::InvalidCertificate;
 use X::Monkeysphere::SMTP::MsvaConnectionError;
 use X::Monkeysphere::SMTP::NoMX;
@@ -217,7 +220,7 @@ It returns an array of MX hosts in "priority" order or an empty array
 on error.
 
 =cut
-method mxhosts ($host) {
+method mxhosts (Str $host) {
     my %mxhosts;
 
     foreach my $rr ($self->resolver->mx($host)) {
@@ -230,7 +233,7 @@ method mxhosts ($host) {
 =head2 msva_status
 
 =cut
-method msva_status ($key) {
+method msva_status (Str $key) {
     my $msva_host = $self->{msva_host};
     my $msva_port = $self->{msva_port};
 
@@ -263,7 +266,7 @@ method msva_protoversion {
 =head2 monkeysphere_validate
 
 =cut
-method monkeysphere_validate ($fqdn, $ssl_cert) {
+method monkeysphere_validate (Str $fqdn, $ssl_cert) {
     defined $fqdn     or return;
     defined $ssl_cert or return;
 
@@ -315,7 +318,7 @@ method ssl_opts {
 =head2 send_mail
 
 =cut
-method send_mail ($to, $from, $msg) {
+method send_mail (Email::Address $to, Str $from, Str $msg) {
 
     $self->debug("Sending mail to: " . $to->address . ", from: $from");
 
@@ -408,7 +411,7 @@ method send_mail ($to, $from, $msg) {
 =head2 reply_delivered
 
 =cut
-method reply_delivered ($client) {
+method reply_delivered (Monkeysphere::SMTP::Client $client) {
     $self->info("Delivered mail to " . $client->{TO});
     $client->okay("Message delivered.");
 }
@@ -416,7 +419,7 @@ method reply_delivered ($client) {
 =head2 reply_error
 
 =cut
-method reply_error ($client, $error) {
+method reply_error (Monkeysphere::SMTP::Client $client, $error) {
     $self->error($error);
     if ($error->can('code')) {
         $client->fail($error->code, "$error");
