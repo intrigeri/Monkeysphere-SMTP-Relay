@@ -227,9 +227,11 @@ on error.
 method mxhosts (Str $host) {
     my %mxhosts;
 
+    $self->debug("Querying MX for $host");
     foreach my $rr ($self->resolver->mx($host)) {
         $mxhosts{$rr->exchange} = $rr->preference;
     }
+    $self->debug('Finished DNS queries');
 
     sort { $mxhosts{$a} <=> $mxhosts{$b} } keys %mxhosts;
 }
