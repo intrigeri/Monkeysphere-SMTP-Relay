@@ -266,7 +266,7 @@ method msva_is_available {
 
 =cut
 method msva_protoversion {
-    return $self->msva_status('available');
+    return $self->msva_status('protoversion');
 }
 
 =head2 monkeysphere_validate
