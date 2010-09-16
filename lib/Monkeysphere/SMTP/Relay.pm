@@ -43,6 +43,7 @@ use Net::SSLeay;
 use signatures;
 
 use MooseX::Types::EmailAddress;
+use MooseX::Types::ExceptionClass;
 use MooseX::Types::MonkeysphereSMTPClient;
 
 use X::Monkeysphere::SMTP::InvalidCertificate;
@@ -425,7 +426,8 @@ method reply_delivered (Monkeysphere::SMTP::Client $client) {
 =head2 reply_error
 
 =cut
-method reply_error (Monkeysphere::SMTP::Client $client, $error) {
+method reply_error (Monkeysphere::SMTP::Client $client,
+                    Exception::Class::Base $error) {
     $self->error($error);
     if ($error->can('code')) {
         $client->fail($error->code, "$error");
