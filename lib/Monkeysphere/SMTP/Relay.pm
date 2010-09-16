@@ -258,7 +258,7 @@ method msva_status (Str $key) {
 =head2 msva_is_available
 
 =cut
-method msva_is_available {
+method msva_is_available returns(Bool) {
     return $self->msva_status('available');
 }
 
