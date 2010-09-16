@@ -482,8 +482,10 @@ after start {
     while(my $conn = $self->server->accept()) {
         # Handle the client's connection and spawn off a new parser.
         # FIXME: use a fork() or a new thread
-        my $client = Monkeysphere::SMTP::Client->new($conn)
-            or croak("Unable to handle client connection: $!\n");
+        my $client = Monkeysphere::SMTP::Client->new(
+            $conn,
+            debug => $self->verbose eq 'debug' ? 1 : undef,
+        ) or croak("Unable to handle client connection: $!\n");
 
         $client->greet();
 
