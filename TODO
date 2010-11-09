@@ -6,6 +6,7 @@
 * write an initscript
 * test on Lenny + pinning and accordingly adapt versioned dependencies
 * use taint mode?
+* support more than one concurrent recipient
 
 Not to do
 =========
