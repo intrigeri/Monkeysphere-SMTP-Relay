@@ -30,6 +30,7 @@ use 5.10.0;
 
 use Carp;
 use Email::Address;
+use English qw{-no_match_vars};
 use Exception::Class::TryCatch;
 use File::Slurp qw/slurp/;
 use IPC::Open2;
@@ -162,7 +163,7 @@ sub pem_to_der ($pem) {
     my $der = slurp($out);
     close $out;
     waitpid($pid, 0);
-    my $openssl_exit_status = $? >> 8;
+    my $openssl_exit_status = $CHILD_ERROR >> 8;
     $openssl_exit_status == 0
         or throw_openssl_exit_status
               code        => 421,

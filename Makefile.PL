@@ -10,6 +10,7 @@ build_requires(
 
 requires(
     'Carp'                       => '0',
+    'English' =>                 => '0',
     'Exception::Class'           => '1.24',
     'Exception::Class::TryCatch' => '1.12',
     'File::Slurp'                => '9999.12',
