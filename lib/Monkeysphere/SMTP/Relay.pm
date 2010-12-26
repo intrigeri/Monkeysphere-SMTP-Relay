@@ -26,7 +26,7 @@ with 'Monkeysphere::SMTP::HasChrome';
 with 'Monkeysphere::SMTP::HasVerbose';
 with 'MooseX::Getopt::Dashes';
 
-use 5.10.0;
+use 5.10.1;
 
 use Carp;
 use Email::Address;

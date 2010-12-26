@@ -18,7 +18,7 @@ class Monkeysphere::SMTP::Logger {
 
 with 'Monkeysphere::SMTP::HasVerbose';
 
-use feature qw/say/;
+use 5.10.1;
 use Sys::Syslog qw{:standard :macros};
 
 
