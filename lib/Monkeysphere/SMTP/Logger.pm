@@ -52,6 +52,24 @@ has 'facility' => (
     default  => LOG_DAEMON,
 );
 
+
+=head1 CONSTRUCTORS AND DESTRUCTORS
+
+=head2 BUILD
+
+=cut
+method BUILD {
+    Sys::Syslog::openlog('ms-smtp-relay', 'ndelay,pid', $self->facility);
+}
+
+=head2 DEMOLISH
+
+=cut
+method DEMOLISH {
+    Sys::Syslog::closelog();
+}
+
+
 =head1 METHODS
 
 =cut
@@ -110,9 +128,7 @@ method logMessage (Int $level_num, Str $msg) {
     my $level_str = $self->intToLogLevel($level_num);
 
     if ( defined $level_str ) {
-        Sys::Syslog::openlog('ms-smtp-relay', 'ndelay,pid', $self->facility);
         Sys::Syslog::syslog($level_str, $msg);
-        Sys::Syslog::closelog;
     }
 
     return;
