@@ -15,14 +15,14 @@ use MooseX::Declare;
 
 role Monkeysphere::SMTP::HasVerbose with MooseX::Getopt::Dashes {
 
-    use MooseX::Types::LogLevel  qw(LogLevel);
+    use MooseX::Types::LogLevel  qw{LogLevel};
     use MooseX::Getopt::OptionTypeMap;
     MooseX::Getopt::OptionTypeMap->add_option_type_to_map( 'LogLevel', '=s' );
 
     has 'verbose' => (
         documentation => 'Verbosity: fatal, error, warn, info, debug, trace.',
         traits => [ 'Getopt' ],
-        cmd_aliases => [qw/ v /],
+        cmd_aliases => [qw{v}],
         is => 'rw',
         isa => 'LogLevel',
         required => 1,

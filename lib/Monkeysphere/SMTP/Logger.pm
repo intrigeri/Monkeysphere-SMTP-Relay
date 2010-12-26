@@ -19,7 +19,7 @@ class Monkeysphere::SMTP::Logger {
 with 'Monkeysphere::SMTP::HasVerbose';
 
 use feature qw/say/;
-use Sys::Syslog qw(:standard :macros);
+use Sys::Syslog qw{:standard :macros};
 
 
 =head1 CLASS DATA
@@ -32,7 +32,7 @@ my %loglevelToInt = (
     info    => 4, debug   => 5
 );
 
-my @intToLogLevel = qw( nothing fatal error warn info debug );
+my @intToLogLevel = qw{ nothing fatal error warn info debug };
 
 =head1 ATTRIBUTES
 

@@ -32,7 +32,7 @@ use Carp;
 use Email::Address;
 use English qw{-no_match_vars};
 use Exception::Class::TryCatch;
-use File::Slurp qw/slurp/;
+use File::Slurp qw{slurp};
 use IPC::Open2;
 use JSON::XS;
 use LWP::UserAgent;

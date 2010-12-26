@@ -1,4 +1,4 @@
-use Test::Most qw/no_plan/;
+use Test::Most qw{no_plan};
 
 use Path::Class;
 use Module::Pluggable::Object;
