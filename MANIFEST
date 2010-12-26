@@ -9,7 +9,10 @@ lib/Monkeysphere/SMTP/HasLogger.pm
 lib/Monkeysphere/SMTP/HasVerbose.pm
 lib/Monkeysphere/SMTP/Logger.pm
 lib/Monkeysphere/SMTP/Relay.pm
+lib/MooseX/Types/EmailAddress.pm
+lib/MooseX/Types/ExceptionClass.pm
 lib/MooseX/Types/LogLevel.pm
+lib/MooseX/Types/MonkeysphereSMTPClient.pm
 lib/X/Monkeysphere/SMTP/InvalidCertificate.pm
 lib/X/Monkeysphere/SMTP/MsvaConnectionError.pm
 lib/X/Monkeysphere/SMTP/NoMX.pm
