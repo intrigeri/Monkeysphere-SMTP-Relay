@@ -1,6 +1,6 @@
 * write configuration file documentation
 * write design documentation
-* hide some attributes from the --help / man / config file
+* hide some attributes from the --help / config file
 * Debian packaging
 * write POD
 * write an initscript
