@@ -40,7 +40,6 @@ requires:
   Net::SSLGlue: 0.2
   Net::SSLeay: 1.35
   Net::Server::MSVA: 0
-  parent: 0
   perl: 5.10.0
   signatures: 0.05
   version: 0.77
