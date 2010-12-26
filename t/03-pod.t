@@ -1,12 +1,17 @@
 #!perl -T
 
-use strict;
-use warnings;
-use Test::More;
+use Test::Most;
+plan skip_all => "Author tests not required for installation"
+    unless $ENV{AUTOMATED_TESTING} or $ENV{RELEASE_TESTING};
 
-# Ensure a recent version of Test::Pod
-my $min_tp = 1.22;
-eval "use Test::Pod $min_tp";
-plan skip_all => "Test::Pod $min_tp required for testing POD" if $@;
+my @MODULES = ( 'Test::Pod 1.22' );
+foreach my $MODULE ( @MODULES ) {
+    eval "use $MODULE";
+    if ( $@ ) {
+        $ENV{RELEASE_TESTING}
+            ? die( "Failed to load required release-testing module $MODULE" )
+            : plan( skip_all => "$MODULE not available for testing" );
+    }
+}
 
 all_pod_files_ok();

@@ -1,20 +1,20 @@
-use strict;
-use warnings;
-use Test::More;
-
-# Ensure a recent version of Test::Pod::Coverage
-my $min_tpc = 1.08;
-eval "use Test::Pod::Coverage $min_tpc";
-plan skip_all => "Test::Pod::Coverage $min_tpc required for testing POD coverage"
-    if $@;
+use Test::Most;
+plan skip_all => "Author tests not required for installation"
+    unless $ENV{AUTOMATED_TESTING} or $ENV{RELEASE_TESTING};
 
 # Test::Pod::Coverage doesn't require a minimum Pod::Coverage version,
 # but older versions don't recognize some common documentation styles
-my $min_pc = 0.18;
-eval "use Pod::Coverage $min_pc";
-plan skip_all => "Pod::Coverage $min_pc required for testing POD coverage"
-    if $@;
-
-Test::More::plan('no_plan');
+my @MODULES = (
+    'Pod::Coverage 0.18',
+    'Test::Pod::Coverage 1.08',
+ );
+foreach my $MODULE ( @MODULES ) {
+    eval "use $MODULE";
+    if ( $@ ) {
+        $ENV{RELEASE_TESTING}
+            ? die( "Failed to load required release-testing module $MODULE" )
+            : plan( skip_all => "$MODULE not available for testing" );
+    }
+}
 
 pod_coverage_ok(all_modules('lib/Monkeysphere'));
