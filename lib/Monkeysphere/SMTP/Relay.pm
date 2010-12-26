@@ -498,7 +498,7 @@ after start {
                 $client->too_long;
             }
             else {
-
+                # FIXME: croak if passed more than one destination address
                 my @to_addresses = Email::Address->parse($client->{TO}->[0]);
                 my $to = $to_addresses[0];
 
