@@ -6,6 +6,8 @@
 * write an initscript
 * test on Lenny + pinning and accordingly adapt versioned dependencies
 * use taint mode?
+* support using a relay host
+  (usecase: msmtp-like -> Monkeysphere-SMTP-Relay -> relayhost -> final destination)
 * support more than one concurrent recipient
 
 Not to do
