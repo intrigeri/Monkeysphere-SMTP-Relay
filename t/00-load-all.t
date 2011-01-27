@@ -1,27 +1,20 @@
-use strict;
-use warnings;
-use Test::More ();
+use Test::Most qw{no_plan};
 
-Test::More::plan('no_plan');
-
-use File::Spec;
+use Path::Class;
 use Module::Pluggable::Object;
 eval { require Win32; };
 
 # progs
-my @progs=File::Spec->catfile("bin", "ms-smtp-relay");
+my @progs=file("bin", "ms-smtp-relay");
 foreach my $file (@progs) {
-        Test::More::ok(system("perl -c $file") eq 0, $file);
+        ok(system("perl -c $file") eq 0, $file);
 }
 
 # libs
 my $finder = Module::Pluggable::Object->new(
-               search_path => [
-                   'Monkeysphere::SMTP',
-                   'X::Monkeysphere::SMTP',
-               ],
-             );
+    search_path => [ qw{Monkeysphere::SMTP X::Monkeysphere::SMTP} ],
+);
 foreach my $class (grep !/\.ToDo/,
                    sort do { local @INC = ('lib'); $finder->plugins }) {
-  Test::More::use_ok($class);
+  use_ok($class);
 }

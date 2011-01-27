@@ -47,7 +47,7 @@ sub _reset {
 
 # New instance.
 sub new {
-    my($this, $sock) = @_;
+    my($this, $sock, %args) = @_;
     
     my $class = ref($this) || $this;
     my $self = {};
@@ -57,6 +57,12 @@ sub new {
     $self->{SOCK} = $sock;
 
     croak("No client connection specified.") unless defined($self->{SOCK});
+
+    $self->{debug} = 0;
+    foreach my $key (keys %args) {
+        $self->{$key} = $args{$key};
+    }
+
     return $self;
 }
 
@@ -81,7 +87,7 @@ sub get_message {
     $self->_reset0;
     
     while(<$sock>) {
-	print "$$ command: $_";
+	print "$$ command: $_" if $self->{debug};
 	$$self{faults} > 15 and $self->basta and last;
 	# Clean up.
 	chomp;
@@ -180,7 +186,7 @@ sub _data {
     my $sock = $self->{SOCK};
     
     while(<$sock>) {
-	print "$$ data: $_";
+	print "$$ data: $_" if $self->{debug};
 	if(/^\.\r*\n*$/) {
 	    $self->{MSG} = join ('', @msg);
 	    return 0; # please examine MSG

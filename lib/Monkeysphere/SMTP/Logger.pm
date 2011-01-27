@@ -18,8 +18,8 @@ class Monkeysphere::SMTP::Logger {
 
 with 'Monkeysphere::SMTP::HasVerbose';
 
-use feature qw/say/;
-use Sys::Syslog qw(:standard :macros);
+use 5.10.1;
+use Sys::Syslog qw{:standard :macros};
 
 
 =head1 CLASS DATA
@@ -32,7 +32,7 @@ my %loglevelToInt = (
     info    => 4, debug   => 5
 );
 
-my @intToLogLevel = qw( nothing fatal error warn info debug );
+my @intToLogLevel = qw{ nothing fatal error warn info debug };
 
 =head1 ATTRIBUTES
 
@@ -51,6 +51,24 @@ has 'facility' => (
     required => 0,
     default  => LOG_DAEMON,
 );
+
+
+=head1 CONSTRUCTORS AND DESTRUCTORS
+
+=head2 BUILD
+
+=cut
+method BUILD {
+    Sys::Syslog::openlog('ms-smtp-relay', 'ndelay,pid', $self->facility);
+}
+
+=head2 DEMOLISH
+
+=cut
+method DEMOLISH {
+    Sys::Syslog::closelog();
+}
+
 
 =head1 METHODS
 
@@ -110,9 +128,7 @@ method logMessage (Int $level_num, Str $msg) {
     my $level_str = $self->intToLogLevel($level_num);
 
     if ( defined $level_str ) {
-        Sys::Syslog::openlog('ms-smtp-relay', 'ndelay,pid', $self->facility);
         Sys::Syslog::syslog($level_str, $msg);
-        Sys::Syslog::closelog;
     }
 
     return;
@@ -162,7 +178,8 @@ method debug   { shift; $self->displayMessage(level => 5, msg => "@_"); }
 
 Copyright 2010 intrigeri <intrigeri@boum.org>
 
-Licensed under the GNU GPL version 3 or any later version.
+This module is free software; you can redistribute it and/or modify it
+under the same terms as Perl itself.
 
 =cut
 

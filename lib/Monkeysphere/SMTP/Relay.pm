@@ -26,12 +26,13 @@ with 'Monkeysphere::SMTP::HasChrome';
 with 'Monkeysphere::SMTP::HasVerbose';
 with 'MooseX::Getopt::Dashes';
 
-use 5.10.0;
+use 5.10.1;
 
 use Carp;
 use Email::Address;
+use English qw{-no_match_vars};
 use Exception::Class::TryCatch;
-use File::Slurp qw/slurp/;
+use File::Slurp qw{slurp};
 use IPC::Open2;
 use JSON::XS;
 use LWP::UserAgent;
@@ -41,6 +42,10 @@ use Net::SMTP::Server;
 use Net::SSLGlue::SMTP;
 use Net::SSLeay;
 use signatures;
+
+use MooseX::Types::EmailAddress;
+use MooseX::Types::ExceptionClass;
+use MooseX::Types::MonkeysphereSMTPClient;
 
 use X::Monkeysphere::SMTP::InvalidCertificate;
 use X::Monkeysphere::SMTP::MsvaConnectionError;
@@ -109,10 +114,7 @@ has resolver => (
     isa => 'Net::DNS::Resolver',
     is => 'ro',
     required => 1,
-    default => sub {
-        my $self = shift;
-        return Net::DNS::Resolver->new;
-    }
+    lazy_build => 1,
 );
 
 has max_message_size => (
@@ -161,7 +163,7 @@ sub pem_to_der ($pem) {
     my $der = slurp($out);
     close $out;
     waitpid($pid, 0);
-    my $openssl_exit_status = $? >> 8;
+    my $openssl_exit_status = $CHILD_ERROR >> 8;
     $openssl_exit_status == 0
         or throw_openssl_exit_status
               code        => 421,
@@ -208,6 +210,13 @@ method _build_server {
     return $server;
 }
 
+method _build_resolver {
+    my $resolver = Net::DNS::Resolver->new(
+        debug => $self->verbose eq 'debug' ? 1 : undef,
+    );
+    return $resolver;
+}
+
 
 =head2 @mxhosts = mxhosts($host)
 
@@ -217,12 +226,14 @@ It returns an array of MX hosts in "priority" order or an empty array
 on error.
 
 =cut
-method mxhosts ($host) {
+method mxhosts (Str $host) {
     my %mxhosts;
 
+    $self->debug("Querying MX for $host");
     foreach my $rr ($self->resolver->mx($host)) {
         $mxhosts{$rr->exchange} = $rr->preference;
     }
+    $self->debug('Finished DNS queries');
 
     sort { $mxhosts{$a} <=> $mxhosts{$b} } keys %mxhosts;
 }
@@ -230,7 +241,7 @@ method mxhosts ($host) {
 =head2 msva_status
 
 =cut
-method msva_status ($key) {
+method msva_status (Str $key) {
     my $msva_host = $self->{msva_host};
     my $msva_port = $self->{msva_port};
 
@@ -249,7 +260,7 @@ method msva_status ($key) {
 =head2 msva_is_available
 
 =cut
-method msva_is_available {
+method msva_is_available returns(Bool) {
     return $self->msva_status('available');
 }
 
@@ -257,13 +268,13 @@ method msva_is_available {
 
 =cut
 method msva_protoversion {
-    return $self->msva_status('available');
+    return $self->msva_status('protoversion');
 }
 
 =head2 monkeysphere_validate
 
 =cut
-method monkeysphere_validate ($fqdn, $ssl_cert) {
+method monkeysphere_validate (Str $fqdn, $ssl_cert) {
     defined $fqdn     or return;
     defined $ssl_cert or return;
 
@@ -315,7 +326,7 @@ method ssl_opts {
 =head2 send_mail
 
 =cut
-method send_mail ($to, $from, $msg) {
+method send_mail (Email::Address $to, Str $from, Str $msg) {
 
     $self->debug("Sending mail to: " . $to->address . ", from: $from");
 
@@ -408,7 +419,7 @@ method send_mail ($to, $from, $msg) {
 =head2 reply_delivered
 
 =cut
-method reply_delivered ($client) {
+method reply_delivered (Monkeysphere::SMTP::Client $client) {
     $self->info("Delivered mail to " . $client->{TO});
     $client->okay("Message delivered.");
 }
@@ -416,7 +427,8 @@ method reply_delivered ($client) {
 =head2 reply_error
 
 =cut
-method reply_error ($client, $error) {
+method reply_error (Monkeysphere::SMTP::Client $client,
+                    Exception::Class::Base $error) {
     $self->error($error);
     if ($error->can('code')) {
         $client->fail($error->code, "$error");
@@ -473,8 +485,10 @@ after start {
     while(my $conn = $self->server->accept()) {
         # Handle the client's connection and spawn off a new parser.
         # FIXME: use a fork() or a new thread
-        my $client = Monkeysphere::SMTP::Client->new($conn)
-            or croak("Unable to handle client connection: $!\n");
+        my $client = Monkeysphere::SMTP::Client->new(
+            $conn,
+            debug => $self->verbose eq 'debug' ? 1 : undef,
+        ) or croak("Unable to handle client connection: $!\n");
 
         $client->greet();
 
@@ -484,7 +498,7 @@ after start {
                 $client->too_long;
             }
             else {
-
+                # FIXME: croak if passed more than one destination address
                 my @to_addresses = Email::Address->parse($client->{TO}->[0]);
                 my $to = $to_addresses[0];
 
@@ -543,7 +557,8 @@ L<http://web.monkeysphere.info/>
 
 Copyright 2010 Ben Voui <intrigeri@boum.org>
 
-Licensed under the GNU GPL version 3 or any later version.
+This module is free software; you can redistribute it and/or modify it
+under the same terms as Perl itself.
 
 =cut
 

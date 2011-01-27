@@ -12,7 +12,7 @@ configure_requires:
   ExtUtils::MakeMaker: 6.42
 distribution_type: module
 generated_by: 'Module::Install version 1.00'
-license: gpl
+license: perl
 meta-spec:
   url: http://module-build.sourceforge.net/META-spec-v1.4.html
   version: 1.4
@@ -23,6 +23,7 @@ no_index:
     - t
 requires:
   Carp: 0
+  English: 0
   Exception::Class: 1.24
   Exception::Class::TryCatch: 1.12
   File::Slurp: 9999.12
@@ -39,12 +40,11 @@ requires:
   Net::SSLGlue: 0.2
   Net::SSLeay: 1.35
   Net::Server::MSVA: 0
-  parent: 0
-  perl: 5.10.0
+  perl: 5.10.1
   signatures: 0.05
   version: 0.77
 resources:
-  homepage: https://git.n-t-h.org/?p=Monkeysphere-Postfix-TlsPolicyMap
-  license: http://www.gnu.org/licenses/gpl.html
-  repository: git://n-t-h.org/Monkeysphere-Postfix-TlsPolicyMap
+  homepage: https://git.n-t-h.org/?p=Monkeysphere-SMTP-Relay
+  license: http://dev.perl.org/licenses/
+  repository: git://n-t-h.org/Monkeysphere-SMTP-Relay
 version: 0.001000

@@ -1,13 +1,18 @@
 #!perl -T
 
-use strict;
-use warnings;
-use Test::More;
+use Test::Most;
 
-unless ( $ENV{RELEASE_TESTING} ) {
-    plan( skip_all => "Author tests not required for installation" );
+plan skip_all => "Author tests not required for installation"
+    unless $ENV{AUTOMATED_TESTING} or $ENV{RELEASE_TESTING};
+
+my @MODULES = ( 'Test::CheckManifest 0.9' );
+foreach my $MODULE ( @MODULES ) {
+    eval "use $MODULE";
+    if ( $@ ) {
+        $ENV{RELEASE_TESTING}
+            ? die( "Failed to load required release-testing module $MODULE" )
+            : plan( skip_all => "$MODULE not available for testing" );
+    }
 }
 
-eval "use Test::CheckManifest 0.9";
-plan skip_all => "Test::CheckManifest 0.9 required" if $@;
 ok_manifest();

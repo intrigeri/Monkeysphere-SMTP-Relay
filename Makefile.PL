@@ -3,13 +3,14 @@ use inc::Module::Install;
 name     'Monkeysphere-SMTP-Relay';
 all_from 'lib/Monkeysphere/SMTP/Relay.pm';
 author   q{Ben Voui <intrigeri@boum.org>};
-license  'GPL-3+';
+license  'perl';
 
 build_requires(
 );
 
 requires(
     'Carp'                       => '0',
+    'English' =>                 => '0',
     'Exception::Class'           => '1.24',
     'Exception::Class::TryCatch' => '1.12',
     'File::Slurp'                => '9999.12',
@@ -26,7 +27,6 @@ requires(
     'Net::SMTP::Server'          => '1.1',
     'Net::SSLGlue'               => '0.2',
     'Net::SSLeay'                => '1.35',
-    'parent'                     => '0',
     'signatures'                 => '0.05',
     'version'                    => '0.77',
 );
@@ -38,7 +38,7 @@ test_requires (
 );
 
 resources(
-    'license'    => 'http://www.gnu.org/licenses/gpl.html',
+    'license'    => 'http://dev.perl.org/licenses/',
     'repository' => 'git://n-t-h.org/Monkeysphere-SMTP-Relay',
     'homepage'   => 'https://git.n-t-h.org/?p=Monkeysphere-SMTP-Relay',
 );
