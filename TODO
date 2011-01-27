@@ -1,7 +1,10 @@
 * Debian packaging
-  - create dedicated user
-  - initscript: run as this user
   - initscript: run dedicated MSVA?
+  - initscript: check start-stop-daemon's pidfile handling vs. MooseX::Daemon's one
+* bug: silently (from the syslog POV) dies when MSVA can not be reached
+* bug: dies instead of returning a proper error code when the certificate
+  can not be validated:
+  20:25 postfix/smtp[7884]: 116247A15AC: to=<intrigeri@riseup.net>, relay=127.0.0.1[127.0.0.1]:10066, delay=22402, delays=22393/0.01/1/8, dsn=4.4.2, status=deferred (lost connection with 127.0.0.1[127.0.0.1] while sending end of data -- message may be sent more than once)
 * write configuration file documentation
 * write design documentation
 * hide some attributes from the --help / config file
