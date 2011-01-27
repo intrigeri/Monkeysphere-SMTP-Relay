@@ -1,4 +1,4 @@
-Source: monkeysphere-postfix-tlspolicymap-perl
+Source: monkeysphere-smtp-relay
 Section: perl
 Priority: optional
 Build-Depends: debhelper (>= 7.2.13)
@@ -14,10 +14,10 @@ Build-Depends-Indep: libcrypt-openssl-x509-perl (>= 1.3),
  libwww-perl (>= 5.813), msva-perl, perl (>= 5.10.1)
 Maintainer: Ben Voui <intrigeri@boum.org>
 Standards-Version: 3.9.1
-Homepage: https://git.n-t-h.org/?p=Monkeysphere-Postfix-TlsPolicyMap
-Vcs-Git: git://n-t-h.org/Monkeysphere-Postfix-TlsPolicyMap
+Homepage: https://git.n-t-h.org/?p=Monkeysphere-SMTP-Relay
+Vcs-Git: git://n-t-h.org/Monkeysphere-SMTP-Relay
 
-Package: monkeysphere-postfix-tlspolicymap-perl
+Package: monkeysphere-smtp-relay
 Architecture: all
 Depends: ${misc:Depends}, ${perl:Depends}, libcrypt-openssl-x509-perl (>= 1.3),
  libexception-class-perl (>= 1.24), libexception-class-trycatch-perl (>= 1.12),
@@ -29,11 +29,10 @@ Depends: ${misc:Depends}, ${perl:Depends}, libcrypt-openssl-x509-perl (>= 1.3),
  libnet-ssleay-perl (>= 1.35), libnet-sslglue-perl (>= 0.2),
  libsignatures-perl (>= 0.05), libwww-perl (>= 5.813), msva-perl (>= 0.3-1),
  perl (>= 5.10.1)
-Description: tcp_table daemon that adds Monkeysphere support to Postfix
- One can configure Postfix to query the monkeysphere-postfix-tlspolicymap-perl
- daemon when attempting to deliver email over SMTP. If the Monkeysphere
- validation agent knows about a certificate it can validate for the destination
- server, Postfix is told to check the fingerprint of the presented certificate
- against the known good one.
+Description: SMTP email delivery agent with Monkeysphere support
+ ms-smtp-relay is a SMTP email delivery proxy that uses Monkeysphere
+ for certificate validation.
 
-Package: libmonkeysphere-smtp-relay-perl
+ One tells her MTA to use ms-smtp-relay instead of its usual smtp
+ remote delivery agent for a given set of domains email cannot be
+ delivered to unless their certificate is validated using Monkeysphere.

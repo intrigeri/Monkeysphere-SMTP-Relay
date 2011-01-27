@@ -1,5 +1,5 @@
-monkeysphere-postfix-tlspolicymap-perl (0.001000-1) unstable; urgency=low
+monkeysphere-smtp-relay (0.001000-1) unstable; urgency=low
 
   * Initial Release.
 
- -- Ben Voui <intrigeri@boum.org>  Wed, 1 Sep 2010 20:12:47 +0200
+ -- Ben Voui <intrigeri@boum.org>  Thu, 27 Jan 2011 14:29:47 +0200
