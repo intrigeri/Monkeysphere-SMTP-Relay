@@ -1,9 +1,3 @@
-=head1 X::Monkeysphere::SMTP::InvalidCertificate
-
-X::Monkeysphere::SMTP::InvalidCertificate - InvalidCertificate exception class
-
-=cut
-
 use warnings;
 use strict;
 

@@ -1,9 +1,3 @@
-=head1 X::Monkeysphere::SMTP::MsvaConnectionError
-
-X::Monkeysphere::SMTP::MsvaConnectionError - MsvaConnectionError exception class
-
-=cut
-
 use warnings;
 use strict;
 

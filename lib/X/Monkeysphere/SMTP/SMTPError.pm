@@ -1,9 +1,3 @@
-=head1 X::Monkeysphere::SMTP::SMTPError
-
-X::Monkeysphere::SMTP::SMTPError - SMTPError exception class
-
-=cut
-
 use warnings;
 use strict;
 
