@@ -243,6 +243,10 @@ sub _hello {
     shift->okay( "Welcome" );
 }
 
+=head1 NAME
+
+Monkeysphere::SMTP::Client - adaptation of Net-SMTP-Server-Client2
+
 =head1 COPYRIGHT
 
 Cargo-culted from David Nicol's Net-SMTP-Server-Client2, whose licence

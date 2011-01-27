@@ -1,9 +1,3 @@
-=head1 X::Monkeysphere::SMTP::NoSMTP
-
-X::Monkeysphere::SMTP::NoSMTP - NoSMTP exception class
-
-=cut
-
 use warnings;
 use strict;
 

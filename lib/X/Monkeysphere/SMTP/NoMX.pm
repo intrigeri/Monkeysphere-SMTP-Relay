@@ -1,9 +1,3 @@
-=head1 X::Monkeysphere::SMTP::NoMX
-
-X::Monkeysphere::SMTP::NoMX - NoMX exception class
-
-=cut
-
 use warnings;
 use strict;
 

@@ -1,9 +1,3 @@
-=head1 X::Monkeysphere::SMTP::NoSTARTTLS
-
-X::Monkeysphere::SMTP::NoSTARTTLS - NoSTARTTLS exception class
-
-=cut
-
 use warnings;
 use strict;
 

@@ -1,9 +1,3 @@
-=head1 X::Monkeysphere::SMTP::OpenSSL
-
-X::Monkeysphere::SMTP::OpenSSL - OpenSSL exception class
-
-=cut
-
 use warnings;
 use strict;
 
