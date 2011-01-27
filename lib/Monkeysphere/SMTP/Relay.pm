@@ -429,7 +429,7 @@ method reply_delivered (Monkeysphere::SMTP::Client $client) {
 =cut
 method reply_error (Monkeysphere::SMTP::Client $client,
                     Exception::Class::Base $error) {
-    $self->error($error);
+    $self->error("$error");
     if ($error->can('code')) {
         $client->fail($error->code, "$error");
     }
