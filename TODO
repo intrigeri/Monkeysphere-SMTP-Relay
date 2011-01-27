@@ -12,6 +12,17 @@
   (usecase: msmtp-like -> Monkeysphere-SMTP-Relay -> relayhost -> final destination)
 * support more than one concurrent recipient
 
+Inspiration
+===========
+
+* Net-SMTP-Pipelining
+* Net-SMTP-Server-Client2
+* http://cpansearch.perl.org/src/MIKER/Mail-SpamCannibal-1.04/lib/Mail/SpamCannibal/SMTPsend.pm
+* http://search.cpan.org/~markov/Mail-Box-2.095/lib/Mail/Transport/Send.pod#Sending_mail
+* http://search.cpan.org/~markov/Mail-Box-2.095/lib/Mail/Transport/SMTP.pod
+* http://cpansearch.perl.org/src/MARKOV/Mail-Box-2.095/lib/Mail/Transport/SMTP.pm
+* http://search.cpan.org/~rjbs/Email-Send-2.198/lib/Email/Send/SMTP.pm
+
 Not to do
 =========
 
