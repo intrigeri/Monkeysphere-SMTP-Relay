@@ -1,9 +1,11 @@
+* Debian packaging
+  - create dedicated user
+  - initscript: run as this user
+  - initscript: run dedicated MSVA?
 * write configuration file documentation
 * write design documentation
 * hide some attributes from the --help / config file
-* Debian packaging
 * write POD
-* write an initscript
 * test on Lenny + pinning and accordingly adapt versioned dependencies
 * use taint mode?
 * support using a relay host
