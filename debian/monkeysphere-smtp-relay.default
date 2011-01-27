@@ -1,0 +1,5 @@
+# Uncomment to start monkeysphere-smtp-relay daemon on system startup.
+#START_DAEMON=yes
+
+# Uncomment to pass additional options to the daemon.
+#DAEMON_OPTS="--verbose debug"
