@@ -33,7 +33,7 @@ requires(
 
 test_requires (
     'Module::Pluggable::Object'  => '0',
-    'Test::More'                 => '0',
+    'Test::Most'                 => '0',
     'Test::Perl::Critic'         => '1.01',
 );
 
