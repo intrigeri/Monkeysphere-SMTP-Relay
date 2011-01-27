@@ -1,0 +1,8 @@
+Refresh Debian packaging
+------------------------
+
+    git checkout debian
+    git merge master
+    dh-make-perl  -p monkeysphere-smtp-relay --version 0.01 refresh
+
+ -- intrigeri <intrigeri@boum.org>, Thu, 27 Jan 2011 16:23:15 +0100
