@@ -32,7 +32,7 @@ my %verbosityToInt = (
     info    => 4, debug   => 5
 );
 
-my @intToLogLevel = qw{ nothing fatal error warn info debug };
+my @intToLogLevel = ( undef, LOG_CRIT, LOG_ERR, LOG_WARNING, LOG_INFO, LOG_DEBUG );
 
 =head1 ATTRIBUTES
 
