@@ -26,13 +26,13 @@ use Sys::Syslog qw{:standard :macros};
 
 =cut
 
-my %loglevelToInt = (
+my %verbosityToInt = (
     nothing => 0,
     fatal   => 1, error   => 2, warn => 3,
     info    => 4, debug   => 5
 );
 
-my @intToLogLevel = qw{ nothing fatal error warn info debug };
+my @intToLogLevel = ( undef, LOG_CRIT, LOG_ERR, LOG_WARNING, LOG_INFO, LOG_DEBUG );
 
 =head1 ATTRIBUTES
 
@@ -74,15 +74,15 @@ method DEMOLISH {
 
 =cut
 
-=head2 logLevelToInt
+=head2 verbosityToInt
 
 Convert log level from text (nothing - trace) to integer (0-6),
 or return undef.
 
 =cut
-method logLevelToInt (Str $str) {
-    if ( exists $loglevelToInt{$str} && defined $loglevelToInt{$str} ) {
-        return $loglevelToInt{$str};
+method verbosityToInt (Str $str) {
+    if ( exists $verbosityToInt{$str} && defined $verbosityToInt{$str} ) {
+        return $verbosityToInt{$str};
     }
 
     return;
@@ -106,7 +106,7 @@ method intToLogLevel (Int $num) {
 
 =cut
 method displayMessage (Int :$level = 4, Str :$msg = "Empty message") {
-    my $log_level_num = $self->logLevelToInt($self->verbose);
+    my $log_level_num = $self->verbosityToInt($self->verbose);
     if ( defined $log_level_num && $log_level_num >= $level ) {
         if ( $self->syslog ) {
             $self->logMessage($level, $msg);
@@ -140,8 +140,9 @@ Display message if verbose >= 1, then exit.
 The first argument is the exit code.
 
 =cut
-method fatal (Int $code)   {
-    $self->displayMessage(level => 1, msg => "@_");
+method fatal (Int $code, Str $msg = "Empty message") {
+    $self->displayMessage(level => 1, msg => $msg);
+    $self->displayMessage(level => 1, msg => 'Exiting.');
     exit($code);
 }
 
@@ -150,28 +151,28 @@ method fatal (Int $code)   {
 Display message if verbose >= 2.
 
 =cut
-method error   { shift; $self->displayMessage(level => 2, msg => "@_"); }
+method error (Str $msg = "Empty message") { $self->displayMessage(level => 2, msg => $msg); }
 
 =head2 warn
 
 Display message if verbose >= 3.
 
 =cut
-method warn    { shift; $self->displayMessage(level => 3, msg => "@_"); }
+method warn  (Str $msg = "Empty message") { $self->displayMessage(level => 3, msg => $msg); }
 
 =head2 info
 
 Display message if verbose >= 4.
 
 =cut
-method info    { shift; $self->displayMessage(level => 4, msg => "@_"); }
+method info  (Str $msg = "Empty message") { $self->displayMessage(level => 4, msg => $msg); }
 
 =head2 debug
 
 Display message if verbose >= 5.
 
 =cut
-method debug   { shift; $self->displayMessage(level => 5, msg => "@_"); }
+method debug (Str $msg = "Empty message") { $self->displayMessage(level => 5, msg => $msg); }
 
 
 =head1 COPYRIGHT

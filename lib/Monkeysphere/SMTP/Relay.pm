@@ -261,14 +261,25 @@ method msva_status (Str $key) {
 
 =cut
 method msva_is_available returns(Bool) {
-    return $self->msva_status('available');
+    my $res;
+    eval { $res = $self->msva_status('available') };
+    if (catch my $error) {
+        # $self->debug($error->error);
+        $self->fatal(16, "$error");
+    }
+    return $res;
 }
 
 =head2 msva_protoversion
 
 =cut
 method msva_protoversion {
-    return $self->msva_status('protoversion');
+    my $res;
+    eval { $res = $self->msva_status('protoversion') };
+    if (catch my $error) {
+        $self->fatal(32, "$error");
+    }
+    return $res;
 }
 
 =head2 monkeysphere_validate
@@ -429,7 +440,7 @@ method reply_delivered (Monkeysphere::SMTP::Client $client) {
 =cut
 method reply_error (Monkeysphere::SMTP::Client $client,
                     Exception::Class::Base $error) {
-    $self->error($error);
+    $self->error("$error");
     if ($error->can('code')) {
         $client->fail($error->code, "$error");
     }
@@ -468,19 +479,19 @@ after start {
     my $msva_host      = $self->{msva_host};
     my $msva_port      = $self->{msva_port};
 
-    $self->info("MSVA: http://$msva_host:$msva_port");
+    $self->info("Using MSVA at http://$msva_host:$msva_port");
     $self->info("Using SSL version " . $self->ssl_version);
     $self->info("Using SSL ciphers " . $self->ciphers);
 
     $self->debug("Querying MSVA availability");
     $self->msva_is_available()
-        or croak "MSVA tells us it is not available";
+        or $self->fatal(2, "MSVA tells us it is not available");
     $self->debug("MSVA tells us it is available");
     $self->debug("Querying MSVA protocol version");
     my $msva_protoversion = $self->msva_protoversion();
     $self->debug("MSVA is using protocol version $msva_protoversion");
     $msva_protoversion == 1
-        or croak "MSVA protocol version mismatch: we know v1 but MSVA is using $msva_protoversion";
+        or $self->fatal(4, "MSVA protocol version mismatch: we know v1 but MSVA is using $msva_protoversion");
 
     while(my $conn = $self->server->accept()) {
         # Handle the client's connection and spawn off a new parser.
@@ -488,7 +499,7 @@ after start {
         my $client = Monkeysphere::SMTP::Client->new(
             $conn,
             debug => $self->verbose eq 'debug' ? 1 : undef,
-        ) or croak("Unable to handle client connection: $!\n");
+        ) or $self->fatal(8, "Unable to handle client connection: $!\n");
 
         $client->greet();
 
