@@ -26,7 +26,7 @@ use Sys::Syslog qw{:standard :macros};
 
 =cut
 
-my %loglevelToInt = (
+my %verbosityToInt = (
     nothing => 0,
     fatal   => 1, error   => 2, warn => 3,
     info    => 4, debug   => 5
@@ -74,15 +74,15 @@ method DEMOLISH {
 
 =cut
 
-=head2 logLevelToInt
+=head2 verbosityToInt
 
 Convert log level from text (nothing - trace) to integer (0-6),
 or return undef.
 
 =cut
-method logLevelToInt (Str $str) {
-    if ( exists $loglevelToInt{$str} && defined $loglevelToInt{$str} ) {
-        return $loglevelToInt{$str};
+method verbosityToInt (Str $str) {
+    if ( exists $verbosityToInt{$str} && defined $verbosityToInt{$str} ) {
+        return $verbosityToInt{$str};
     }
 
     return;
@@ -106,7 +106,7 @@ method intToLogLevel (Int $num) {
 
 =cut
 method displayMessage (Int :$level = 4, Str :$msg = "Empty message") {
-    my $log_level_num = $self->logLevelToInt($self->verbose);
+    my $log_level_num = $self->verbosityToInt($self->verbose);
     if ( defined $log_level_num && $log_level_num >= $level ) {
         if ( $self->syslog ) {
             $self->logMessage($level, $msg);
