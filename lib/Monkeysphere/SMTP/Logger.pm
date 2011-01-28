@@ -140,8 +140,9 @@ Display message if verbose >= 1, then exit.
 The first argument is the exit code.
 
 =cut
-method fatal (Int $code)   {
-    $self->displayMessage(level => 1, msg => "@_");
+method fatal (Int $code, Str $msg = "Empty message") {
+    $self->displayMessage(level => 1, msg => $msg);
+    $self->displayMessage(level => 1, msg => 'Exiting.');
     exit($code);
 }
 
@@ -150,28 +151,28 @@ method fatal (Int $code)   {
 Display message if verbose >= 2.
 
 =cut
-method error   { shift; $self->displayMessage(level => 2, msg => "@_"); }
+method error (Str $msg = "Empty message") { $self->displayMessage(level => 2, msg => $msg); }
 
 =head2 warn
 
 Display message if verbose >= 3.
 
 =cut
-method warn    { shift; $self->displayMessage(level => 3, msg => "@_"); }
+method warn  (Str $msg = "Empty message") { $self->displayMessage(level => 3, msg => $msg); }
 
 =head2 info
 
 Display message if verbose >= 4.
 
 =cut
-method info    { shift; $self->displayMessage(level => 4, msg => "@_"); }
+method info  (Str $msg = "Empty message") { $self->displayMessage(level => 4, msg => $msg); }
 
 =head2 debug
 
 Display message if verbose >= 5.
 
 =cut
-method debug   { shift; $self->displayMessage(level => 5, msg => "@_"); }
+method debug (Str $msg = "Empty message") { $self->displayMessage(level => 5, msg => $msg); }
 
 
 =head1 COPYRIGHT
