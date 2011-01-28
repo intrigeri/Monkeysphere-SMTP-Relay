@@ -1,7 +1,6 @@
 * Debian packaging
   - initscript: run dedicated MSVA?
   - initscript: check start-stop-daemon's pidfile handling vs. MooseX::Daemon's one
-* bug: silently (from the syslog POV) dies when MSVA can not be reached
 * write configuration file documentation
 * write design documentation
 * hide some attributes from the --help / config file
