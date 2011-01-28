@@ -468,7 +468,7 @@ after start {
     my $msva_host      = $self->{msva_host};
     my $msva_port      = $self->{msva_port};
 
-    $self->info("MSVA: http://$msva_host:$msva_port");
+    $self->info("Using MSVA at http://$msva_host:$msva_port");
     $self->info("Using SSL version " . $self->ssl_version);
     $self->info("Using SSL ciphers " . $self->ciphers);
 
