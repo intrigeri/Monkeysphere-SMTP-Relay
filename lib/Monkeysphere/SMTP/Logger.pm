@@ -16,6 +16,7 @@ use MooseX::StrictConstructor;
 
 class Monkeysphere::SMTP::Logger {
 
+with 'Monkeysphere::SMTP::HasToggleableSyslog';
 with 'Monkeysphere::SMTP::HasVerbose';
 
 use 5.10.1;
@@ -37,13 +38,6 @@ my @intToLogLevel = ( undef, LOG_CRIT, LOG_ERR, LOG_WARNING, LOG_INFO, LOG_DEBUG
 =head1 ATTRIBUTES
 
 =cut
-
-has 'syslog' => (
-    is       => 'rw',
-    isa      => 'Bool',
-    required => 1,
-    default  => 0,
-);
 
 has 'facility' => (
     is       => 'rw',

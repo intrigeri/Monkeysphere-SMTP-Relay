@@ -6,6 +6,7 @@ lib/Monkeysphere/SMTP/Chrome.pm
 lib/Monkeysphere/SMTP/Client.pm
 lib/Monkeysphere/SMTP/HasChrome.pm
 lib/Monkeysphere/SMTP/HasLogger.pm
+lib/Monkeysphere/SMTP/HasToggleableSyslog.pm
 lib/Monkeysphere/SMTP/HasVerbose.pm
 lib/Monkeysphere/SMTP/Logger.pm
 lib/Monkeysphere/SMTP/Relay.pm

@@ -16,6 +16,7 @@ use MooseX::StrictConstructor;
 class Monkeysphere::SMTP::Chrome {
 
     # force the role application in correct order
+    with 'Monkeysphere::SMTP::HasToggleableSyslog';
     with 'Monkeysphere::SMTP::HasVerbose';
     with 'Monkeysphere::SMTP::HasLogger';
 

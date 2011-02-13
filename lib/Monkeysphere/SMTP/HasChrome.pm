@@ -22,7 +22,7 @@ role Monkeysphere::SMTP::HasChrome with MooseX::Getopt::Dashes {
         isa      => 'Monkeysphere::SMTP::Chrome',
         traits   => [ 'NoGetopt' ],
         required => 1,
-        handles  => [ qw( syslog facility fatal error warn info debug ) ],
+        handles  => [ qw( facility fatal error warn info debug ) ],
         default  => sub { Monkeysphere::SMTP::Chrome->new() },
     );
 
