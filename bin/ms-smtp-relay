@@ -107,14 +107,29 @@ use Carp;
 
 use Monkeysphere::SMTP::Relay;
 
-my $daemon = Monkeysphere::SMTP::Relay->new_with_options();
-my ($command) = @{$daemon->extra_argv};
-defined $command || die "No command specified";
+my $command = $ARGV[0];
+defined $command || die "No command specified: start, stop, status, restart.";
 
-$daemon->start   if $command eq 'start';
-$daemon->status  if $command eq 'status';
-$daemon->restart if $command eq 'restart';
-$daemon->stop    if $command eq 'stop';
+my $daemon;
+
+$command = 'status'
+    if $command =~ m{
+                        (?:
+                            -- (?: help | usage)
+                        |
+                            -\?
+                        )
+                    }xms;
+given($command) {
+    when ([ qw{ start status restart stop } ]) {
+        $daemon = Monkeysphere::SMTP::Relay->new_with_options( command => $command );
+        $daemon->$command;
+    }
+    default {
+        die "Command '$command' is not supported.";
+    }
+}
+
 
 warn($daemon->status_message);
 exit($daemon->exit_code);
