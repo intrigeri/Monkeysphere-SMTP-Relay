@@ -21,6 +21,9 @@ use version; our $VERSION = qv('0.01');
 
 class Monkeysphere::SMTP::Relay {
 
+# Must be use'd before MooseX::Getopt is applied.
+use MooseX::Types::Path::Class qw{Dir};
+
 with 'MooseX::Daemonize';
 with 'Monkeysphere::SMTP::HasChrome';
 with 'Monkeysphere::SMTP::HasToggleableSyslog';
@@ -30,6 +33,8 @@ with 'MooseX::Getopt::Dashes';
 use 5.10.1;
 
 use Carp;
+use Config::Any ();
+use Data::Dumper::Concise;
 use Email::Address;
 use English qw{-no_match_vars};
 use Exception::Class::TryCatch;
@@ -42,6 +47,7 @@ use Net::DNS::Resolver;
 use Net::SMTP::Server;
 use Net::SSLGlue::SMTP;
 use Net::SSLeay;
+use Path::Class;
 use URI;
 use signatures;
 
@@ -63,9 +69,21 @@ use X::Monkeysphere::SMTP::SMTPError;
 
 has '+progname' => (
     traits => [ 'NoGetopt' ],
-    default => sub {
-        'monkeysphere-smtp-relay'
-    },
+    default => sub { 'monkeysphere-smtp-relay' },
+);
+
+# hide some attributes from the --help message.
+for my $attr (qw{ basedir dont_close_all_files ignore_zombies no_double_fork pidfile stop_timeout }) {
+    has "+$attr" => ( metaclass => 'NoGetopt' );
+}
+
+has configdir => (
+    documentation => 'Directory where the daemon can find its configuration file.',
+    is => 'ro',
+    isa => Dir,
+    coerce => 1,
+    required => 1,
+    default => sub { dir( '/', 'etc', 'monkeysphere' ) },
 );
 
 has server => (
@@ -159,6 +177,14 @@ has ssl_version => (
     default => 'SSLv2/3',
 );
 
+has 'command' => (
+    documentation => 'The start/stop/restart/status passed on the command line',
+    traits        => [ 'NoGetopt' ],
+    isa           => 'Str',
+    is            => 'rw',
+    required      => 0,
+);
+
 
 =head1 SUBROUTINES
 
@@ -198,13 +224,20 @@ sub to_nums ($str) {
 
 =head2 BUILD
 
-Propagate the verbose attribute to the chrome object
+Propagate the verbose attribute to the chrome object.
+Read and apply settings from configuration file.
 
 =cut
 
 method BUILD {
+    if ( $self->command =~ /^(start|restart)$/ ) {
+        $self->apply_config;
+    }
+
     $self->chrome->verbose($self->verbose);
     $self->chrome->syslog($self->syslog);
+
+    $self->debug(Dumper($self));
 }
 
 =head1 METHODS
@@ -255,6 +288,61 @@ sub _build_msva_port {
     return;
 }
 
+=head2 apply_config
+
+Find a daemon configuration file, read it, apply its setting.
+
+The daemon configuration file shall be called
+monkeysphere-smtp-relay.EXTENSION, be written in any supported format,
+and be in the $self->configdir directory.
+
+=cut
+method apply_config {
+    if (! -d $self->configdir) {
+        $self->warn("The configuration directory (" . $self->configdir . ") does not exist.");
+    }
+
+    my $raw_cfany = Config::Any->load_stems({
+        use_ext => 1,
+        stems => [ file($self->configdir, 'monkeysphere-smtp-relay') ],
+    } );
+
+    if (@{$raw_cfany} > 1) {
+        $self->warn("More than one configuration file was found in the "
+                  . "configuration directory (" . $self->configdir . "). Ignoring all.");
+        return;
+    }
+    if (@{$raw_cfany} < 1) {
+        $self->warn("No supported configuration file could be found in the "
+                  . "configuration directory (" . $self->configdir . ").");
+        return;
+    }
+
+    my @keys = keys %{$raw_cfany->[0]};
+    my $configfile = $keys[0];
+
+    $self->debug("Reading the daemon configuration file from " . $configfile . ".");
+
+    my $raw_config = $raw_cfany->[0]->{$configfile};
+    $self->fatal(3, "The configuration file must represent a hash structure.")
+        unless $raw_config && ref $raw_config && ref $raw_config eq 'HASH';
+
+    my %config = %{$raw_config};
+    map {
+        $self->$_($config{$_})
+            or $self->fatal(4, "Could not set parameter: $_.");
+    } keys %config;
+}
+
+=head2 _usage_format
+
+Override MooseX::Getopt::Basic's default format to take care
+of the daemon commands.
+
+=cut
+sub _usage_format {
+    return "usage: %c ( status | restart | stop | start ) %o";
+}
 
 =head2 @mxhosts = mxhosts($host)
 

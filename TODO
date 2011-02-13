@@ -1,17 +1,18 @@
-* Debian packaging
-  - initscript: run dedicated MSVA?
-  - initscript: check start-stop-daemon's pidfile handling vs. MooseX::Daemon's one
-  - postinst or configure: create dedicated system user
-  - initscript: chuid to dedicated user
 * write configuration file documentation
 * write design documentation
-* hide some attributes from the --help / config file
 * write POD
-* test on Lenny + pinning and accordingly adapt versioned dependencies
 * use taint mode?
 * support using a relay host
   (usecase: msmtp-like -> Monkeysphere-SMTP-Relay -> relayhost -> final destination)
 * support more than one concurrent recipient
+
+Debian packaging
+================
+
+* install initial empty configuration file in
+  /etc/monkeysphere/monkeysphere-smtp-relay.EXTENSION
+  that contains pointers to documentation
+* ship sample configuration file in share/doc/monkeysphere-smtp-relay/examples
 
 Inspiration
 ===========

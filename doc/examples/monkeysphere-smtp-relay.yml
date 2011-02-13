@@ -1,0 +1,7 @@
+verbose: debug
+ehlo: example.com
+ciphers: HIGH:!EXP
+ssl_version: TLSv1
+listen_addr: 10.0.0.2
+listen_port: 10065
+max_message_size: 20480000
