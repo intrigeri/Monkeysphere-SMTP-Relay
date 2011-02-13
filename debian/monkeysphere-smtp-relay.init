@@ -21,6 +21,7 @@ DAEMON=/usr/bin/ms-smtp-relay
 DAEMON_ARGS=""
 PIDFILE=/var/run/$NAME.pid
 SCRIPTNAME=/etc/init.d/$NAME
+MSVA=/usr/bin/msva-perl
 
 # Exit if the package is not installed
 [ -x "$DAEMON" ] || exit 0
@@ -48,8 +49,8 @@ do_start()
 		# Return
 		#   0 if daemon has been started or was already running
 		#   2 if daemon could not be started
-		start-stop-daemon --start --quiet --pidfile $PIDFILE --exec $DAEMON -- \
-			start $DAEMON_ARGS \
+		start-stop-daemon --start --quiet --pidfile $PIDFILE --exec $MSVA -- \
+			$DAEMON start $DAEMON_ARGS \
 			|| return 2
 	else
 		log_warning_msg " Daemon disabled, edit /etc/default/monkeysphere-smtp-relay."
