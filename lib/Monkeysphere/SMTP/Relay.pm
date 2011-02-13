@@ -41,6 +41,7 @@ use Net::DNS::Resolver;
 use Net::SMTP::Server;
 use Net::SSLGlue::SMTP;
 use Net::SSLeay;
+use URI;
 use signatures;
 
 use MooseX::Types::EmailAddress;
@@ -87,15 +88,16 @@ has msva_host => (
     documentation => 'The network address used to connect to the MSVA.',
     isa => 'Str',
     is => 'ro',
-    required => 1,
-    default => 'localhost',
+    required   => 1,
+    lazy_build => 1,
 );
 
 has msva_port => (
     documentation => 'The TCP port used to connect to the MSVA.',
     isa => 'Int',
     is => 'ro',
-    required => 1,
+    required   => 1,
+    lazy_build => 1,
 );
 
 has lwp_ua => (
@@ -217,6 +219,33 @@ method _build_resolver {
     return $resolver;
 }
 
+sub _build_msva_host {
+    if (exists $ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET}
+            && length $ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET}) {
+        my $msva_uri = URI->new($ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET});
+        return $msva_uri->host;
+    }
+    else {
+         return 'localhost';
+    }
+
+    return;
+}
+
+sub _build_msva_port {
+    if (exists $ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET}
+            && length $ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET}) {
+        my $msva_uri = URI->new($ENV{MONKEYSPHERE_VALIDATION_AGENT_SOCKET});
+        return $msva_uri->port;
+    }
+    elsif (exists $ENV{MSVA_PORT}
+            && length $ENV{MSVA_PORT}) {
+        return $ENV{MSVA_PORT};
+    }
+
+    return;
+}
+
 
 =head2 @mxhosts = mxhosts($host)
 
@@ -242,8 +271,8 @@ method mxhosts (Str $host) {
 
 =cut
 method msva_status (Str $key) {
-    my $msva_host = $self->{msva_host};
-    my $msva_port = $self->{msva_port};
+    my $msva_host = $self->msva_host;
+    my $msva_port = $self->msva_port;
 
     my $response = $self->lwp_ua->get("http://$msva_host:$msva_port/");
 
@@ -298,8 +327,8 @@ method monkeysphere_validate (Str $fqdn, $ssl_cert) {
         pkc     => { data => to_nums $der },
     };
 
-    my $msva_host = $self->{msva_host};
-    my $msva_port = $self->{msva_port};
+    my $msva_host = $self->msva_host;
+    my $msva_port = $self->msva_port;
 
     $self->debug("Querying MSVA");
     my $response = $self->lwp_ua->post(
@@ -476,8 +505,8 @@ Run the daemon infinite loop.
 after start {
     return unless $self->is_daemon;
 
-    my $msva_host      = $self->{msva_host};
-    my $msva_port      = $self->{msva_port};
+    my $msva_host      = $self->msva_host;
+    my $msva_port      = $self->msva_port;
 
     $self->info("Using MSVA at http://$msva_host:$msva_port");
     $self->info("Using SSL version " . $self->ssl_version);

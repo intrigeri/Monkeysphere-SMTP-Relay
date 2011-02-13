@@ -27,6 +27,7 @@ requires(
     'Net::SMTP::Server'          => '1.1',
     'Net::SSLGlue'               => '0.2',
     'Net::SSLeay'                => '1.35',
+    'URI'                        => '1.54',
     'signatures'                 => '0.05',
     'version'                    => '0.77',
 );
