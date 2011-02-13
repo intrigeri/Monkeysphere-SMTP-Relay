@@ -1,0 +1,17 @@
+#!/bin/sh
+
+set -e
+
+case $1 in
+   purge)
+      if command -v deluser >/dev/null 2>&1 ; then
+         deluser --quiet --system monkeysphere-smtp-relay > /dev/null || true
+      else
+	 echo >&2 "not removing monkeysphere-smtp-relay system account because deluser command was not found"
+      fi
+      ;;
+esac
+
+#DEBHELPER#
+
+exit 0
