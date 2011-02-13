@@ -61,6 +61,7 @@ use X::Monkeysphere::SMTP::SMTPError;
 =cut
 
 has '+progname' => (
+    traits => [ 'NoGetopt' ],
     default => sub {
         'monkeysphere-smtp-relay'
     },
