@@ -60,7 +60,7 @@ use X::Monkeysphere::SMTP::SMTPError;
 
 =cut
 
-has +progname => (
+has '+progname' => (
     default => sub {
         'monkeysphere-smtp-relay'
     },
