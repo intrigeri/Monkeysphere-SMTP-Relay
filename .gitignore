@@ -12,3 +12,8 @@ pod2htm*.tmp
 Monkeysphere-SMTP-Relay-*
 *.bak
 inc/
+debian/files
+debian/monkeysphere-smtp-relay.debhelper.log
+debian/*.debhelper
+debian/monkeysphere-smtp-relay.substvars
+debian/monkeysphere-smtp-relay/
