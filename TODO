@@ -6,6 +6,14 @@
   (usecase: msmtp-like -> Monkeysphere-SMTP-Relay -> relayhost -> final destination)
 * support more than one concurrent recipient
 
+Debian packaging
+================
+
+* install initial empty configuration file in
+  /etc/monkeysphere/monkeysphere-smtp-relay.EXTENSION
+  that contains pointers to documentation
+* ship sample configuration file in share/doc/monkeysphere-smtp-relay/examples
+
 Inspiration
 ===========
 
