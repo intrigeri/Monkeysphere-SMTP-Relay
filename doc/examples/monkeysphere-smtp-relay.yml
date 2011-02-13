@@ -1,7 +1,34 @@
-verbose: debug
-ehlo: example.com
-ciphers: HIGH:!EXP
-ssl_version: TLSv1
-listen_addr: 10.0.0.2
-listen_port: 10065
-max_message_size: 20480000
+# Monkeysphere-SMTP-Relay configuration file.
+
+# This is a YAML configuration file. Variable names should be
+# separated from their assignments by a single ':' followed by a
+# space.
+
+# Verbosity. Can be nothing, fatal, error, warn, info, debug, in
+# increasing order of verbosity.
+#verbose: info
+
+# The network addresses this program receives mail on.
+#listen_addr: localhost
+
+# The TCP port this program receives mail on.
+#listen_port: 10066
+
+# The network address used to connect to the MSVA.
+#msva_host: localhost
+
+# The TCP port used to connect to the MSVA.
+#msva_port: 45678
+
+# Messages bigger than this are rejected (bytes).
+#max-message-size: 10240000
+
+# The hostname sent by our EHLO command to remote servers.
+#ehlo: example.com
+
+# The list of SSL ciphers that can be used.
+#ciphers: HIGH
+
+# SSL or TLS version used to connect to remote hosts. Can be SSLv2/3,
+# SSLv2, SSLv3 or TLSv1.
+#ssl_version: SSLv2/3
