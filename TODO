@@ -1,6 +1,8 @@
 * Debian packaging
   - initscript: run dedicated MSVA?
   - initscript: check start-stop-daemon's pidfile handling vs. MooseX::Daemon's one
+  - postinst or configure: create dedicated system user
+  - initscript: chuid to dedicated user
 * write configuration file documentation
 * write design documentation
 * hide some attributes from the --help / config file
