@@ -334,6 +334,16 @@ method apply_config {
     } keys %config;
 }
 
+=head2 _usage_format
+
+Override MooseX::Getopt::Basic's default format to take care
+of the daemon commands.
+
+=cut
+sub _usage_format {
+    return "usage: %c ( status | restart | stop | start ) %o";
+}
+
 =head2 @mxhosts = mxhosts($host)
 
 This method accepts a domain name as its argument.
