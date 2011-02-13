@@ -64,6 +64,7 @@ do_start()
 			--user $RUN_AS \
 			--pidfile $PIDFILE \
 			--chuid $RUN_AS \
+			--background \
 			--exec $MSVA -- \
 			$DAEMON start $DAEMON_ARGS \
 			|| return 2
