@@ -23,6 +23,7 @@ class Monkeysphere::SMTP::Relay {
 
 with 'MooseX::Daemonize';
 with 'Monkeysphere::SMTP::HasChrome';
+with 'Monkeysphere::SMTP::HasToggleableSyslog';
 with 'Monkeysphere::SMTP::HasVerbose';
 with 'MooseX::Getopt::Dashes';
 
@@ -203,6 +204,7 @@ Propagate the verbose attribute to the chrome object
 
 method BUILD {
     $self->chrome->verbose($self->verbose);
+    $self->chrome->syslog($self->syslog);
 }
 
 =head1 METHODS
@@ -494,6 +496,7 @@ FIXME
 
 =cut
 after is_daemon ($newval?) {
+    return if $self->has_custom_syslog;
     if (defined $newval) {
         if ($self->is_daemon && ! $self->foreground) {
             $self->syslog(1);

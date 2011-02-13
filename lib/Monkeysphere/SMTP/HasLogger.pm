@@ -15,6 +15,7 @@ use MooseX::Declare;
 
 role Monkeysphere::SMTP::HasLogger with MooseX::Getopt::Dashes {
 
+requires 'syslog';
 requires 'verbose';
 use Monkeysphere::SMTP::Logger;
 
@@ -27,7 +28,7 @@ has 'logger' => (
     isa      => 'Monkeysphere::SMTP::Logger',
     traits => [ 'NoGetopt' ],
     required => 1,
-    handles  => [ qw( syslog facility fatal error warn info debug ) ],
+    handles  => [ qw( facility fatal error warn info debug ) ],
     default  => sub { Monkeysphere::SMTP::Logger->new() },
 );
 
@@ -42,6 +43,7 @@ The post-construction method.
 
 =cut
 method BUILD {
+    $self->logger->syslog($self->syslog);
     $self->logger->verbose($self->verbose);
 }
 
@@ -58,6 +60,17 @@ Propagate the verbose attribute to the logger object.
 after verbose ($newval?) {
     if (defined $newval) {
         $self->logger->verbose($self->verbose);
+    }
+}
+
+=head2 after syslog
+
+Propagate the syslog attribute to the logger object.
+
+=cut
+after syslog ($newval?) {
+    if (defined $newval) {
+        $self->logger->syslog($self->syslog);
     }
 }
 
