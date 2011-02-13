@@ -1,6 +1,7 @@
 .perltidyrc
 bin/ms-smtp-relay
 Changes
+doc/examples/monkeysphere-smtp-relay.yml
 INSTALL
 lib/Monkeysphere/SMTP/Chrome.pm
 lib/Monkeysphere/SMTP/Client.pm
