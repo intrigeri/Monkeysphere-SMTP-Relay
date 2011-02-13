@@ -242,8 +242,8 @@ method mxhosts (Str $host) {
 
 =cut
 method msva_status (Str $key) {
-    my $msva_host = $self->{msva_host};
-    my $msva_port = $self->{msva_port};
+    my $msva_host = $self->msva_host;
+    my $msva_port = $self->msva_port;
 
     my $response = $self->lwp_ua->get("http://$msva_host:$msva_port/");
 
@@ -298,8 +298,8 @@ method monkeysphere_validate (Str $fqdn, $ssl_cert) {
         pkc     => { data => to_nums $der },
     };
 
-    my $msva_host = $self->{msva_host};
-    my $msva_port = $self->{msva_port};
+    my $msva_host = $self->msva_host;
+    my $msva_port = $self->msva_port;
 
     $self->debug("Querying MSVA");
     my $response = $self->lwp_ua->post(
@@ -476,8 +476,8 @@ Run the daemon infinite loop.
 after start {
     return unless $self->is_daemon;
 
-    my $msva_host      = $self->{msva_host};
-    my $msva_port      = $self->{msva_port};
+    my $msva_host      = $self->msva_host;
+    my $msva_port      = $self->msva_port;
 
     $self->info("Using MSVA at http://$msva_host:$msva_port");
     $self->info("Using SSL version " . $self->ssl_version);
