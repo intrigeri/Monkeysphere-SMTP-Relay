@@ -18,10 +18,12 @@ PATH=/sbin:/usr/sbin:/bin:/usr/bin
 DESC=""
 NAME=monkeysphere-smtp-relay
 DAEMON=/usr/bin/ms-smtp-relay
-DAEMON_ARGS=""
-PIDFILE=/var/run/$NAME.pid
+PIDBASE=/var/run/$NAME
+PIDFILE=$PIDBASE/$NAME.pid
+DAEMON_ARGS="--pidbase $PIDBASE"
 SCRIPTNAME=/etc/init.d/$NAME
 MSVA=/usr/bin/msva-perl
+RUN_AS=$NAME
 
 # Exit if the package is not installed
 [ -x "$DAEMON" ] || exit 0
@@ -46,10 +48,23 @@ DAEMON_ARGS="${DAEMON_ARGS} ${DAEMON_OPTS}"
 do_start()
 {
 	if [ "${START_DAEMON}" = yes ]; then
+
+		#
+		# Create $PIDBASE if it doesn't exist.
+		#
+		if [ ! -d "$PIDBASE" ]; then
+			mkdir --mode=00755 $PIDBASE
+			chown $RUN_AS:$RUN_AS $PIDBASE
+		fi
+
 		# Return
 		#   0 if daemon has been started or was already running
 		#   2 if daemon could not be started
-		start-stop-daemon --start --quiet --pidfile $PIDFILE --exec $MSVA -- \
+		start-stop-daemon --start --quiet \
+			--user $RUN_AS \
+			--pidfile $PIDFILE \
+			--chuid $RUN_AS \
+			--exec $MSVA -- \
 			$DAEMON start $DAEMON_ARGS \
 			|| return 2
 	else
@@ -68,7 +83,10 @@ do_stop()
 	#   1 if daemon was already stopped
 	#   2 if daemon could not be stopped
 	#   other if a failure occurred
-	start-stop-daemon --stop --quiet --retry=INT/30/KILL/5 --pidfile $PIDFILE --name ms-smtp-relay
+	start-stop-daemon --stop --quiet --retry=INT/30/KILL/5 \
+		--user $RUN_AS \
+		--pidfile $PIDFILE \
+		--name ms-smtp-relay
 	RETVAL="$?"
 	[ "$RETVAL" = 2 ] && return 2
 	# Many daemons don't delete their pidfiles when they exit.

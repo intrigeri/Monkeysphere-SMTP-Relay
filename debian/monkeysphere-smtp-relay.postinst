@@ -7,7 +7,7 @@ case $1 in
       if ! getent passwd monkeysphere-smtp-relay >/dev/null ; then
          echo "adding monkeysphere-smtp-relay user..."
          adduser \
-            --quiet --system --no-create-home --group \
+            --quiet --system --group \
             --home  '/var/lib/monkeysphere-smtp-relay' \
 	    --shell '/bin/sh' \
 	    --gecos 'monkeysphere SMTP relay user,,,' \
