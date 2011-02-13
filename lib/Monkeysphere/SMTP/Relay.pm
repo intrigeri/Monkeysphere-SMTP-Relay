@@ -63,9 +63,7 @@ use X::Monkeysphere::SMTP::SMTPError;
 
 has '+progname' => (
     traits => [ 'NoGetopt' ],
-    default => sub {
-        'monkeysphere-smtp-relay'
-    },
+    default => sub { 'monkeysphere-smtp-relay' },
 );
 
 # hide some attributes from the --help message.
