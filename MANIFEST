@@ -21,7 +21,6 @@ lib/X/Monkeysphere/SMTP/NoSTARTTLS.pm
 lib/X/Monkeysphere/SMTP/OpenSSL.pm
 lib/X/Monkeysphere/SMTP/SMTPError.pm
 MANIFEST
-META.yml
 README
 t/00-load-all.t
 t/01-perl_critic.t
