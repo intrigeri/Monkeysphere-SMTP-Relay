@@ -68,6 +68,11 @@ has '+progname' => (
     },
 );
 
+# hide some attributes from the --help message.
+for my $attr (qw{ basedir dont_close_all_files ignore_zombies no_double_fork pidfile stop_timeout }) {
+    has "+$attr" => ( metaclass => 'NoGetopt' );
+}
+
 has server => (
     traits => [ 'NoGetopt' ],
     is => 'ro',

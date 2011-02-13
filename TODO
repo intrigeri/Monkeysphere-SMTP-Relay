@@ -1,6 +1,5 @@
 * write configuration file documentation
 * write design documentation
-* hide some attributes from the --help / config file
 * write POD
 * use taint mode?
 * support using a relay host
