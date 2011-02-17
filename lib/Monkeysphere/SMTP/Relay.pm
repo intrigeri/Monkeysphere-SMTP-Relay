@@ -224,6 +224,7 @@ sub to_nums ($str) {
 
 =head2 BUILD
 
+Propagate the syslog attribute to the chrome object.
 Propagate the verbose attribute to the chrome object.
 Read and apply settings from configuration file.
 
