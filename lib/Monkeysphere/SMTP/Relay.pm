@@ -332,10 +332,19 @@ method apply_config {
         unless $raw_config && ref $raw_config && ref $raw_config eq 'HASH';
 
     my %config = %{$raw_config};
-    map {
-        $self->$_($config{$_})
-            or $self->fatal(4, "Could not set parameter: $_.");
-    } keys %config;
+    foreach my $key (keys %config) {
+        # Any documented parameter is lazy_build and has thus a has_ATTR predicate.
+        my $predicate = "has_$key";
+        $self->can("$predicate")
+            or $self->fatal(5, "The parameter $key cannot be set from a configuration file. If you think it should, please report a bug.");
+        if ($self->$predicate) {
+            $self->debug("Not overriding command-line parameter '$key' from configuration file.");
+        }
+        else {
+            $self->$key($config{$key})
+                or $self->fatal(4, "Could not set parameter '$key'.");
+        }
+    }
 }
 
 =head2 _usage_format
