@@ -5,6 +5,7 @@
 * support authenticating to and using a relay host
   (usecase: msmtp-like -> Monkeysphere-SMTP-Relay -> relayhost -> final destination)
 * support more than one concurrent recipient
+* make syslog facility configurable
 
 Inspiration
 ===========
