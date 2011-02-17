@@ -25,9 +25,9 @@ class Monkeysphere::SMTP::Relay {
 use MooseX::Types::Path::Class qw{Dir};
 
 with 'MooseX::Daemonize';
-with 'Monkeysphere::SMTP::HasChrome';
 with 'Monkeysphere::SMTP::HasToggleableSyslog';
 with 'Monkeysphere::SMTP::HasVerbose';
+with 'Monkeysphere::SMTP::HasLogger';
 with 'MooseX::Getopt::Dashes';
 
 use 5.10.1;
@@ -224,8 +224,6 @@ sub to_nums ($str) {
 
 =head2 BUILD
 
-Propagate the syslog attribute to the chrome object.
-Propagate the verbose attribute to the chrome object.
 Read and apply settings from configuration file.
 
 =cut
@@ -234,9 +232,6 @@ method BUILD {
     if ( $self->command =~ /^(start|restart)$/ ) {
         $self->apply_config;
     }
-
-    $self->chrome->verbose($self->verbose);
-    $self->chrome->syslog($self->syslog);
 
     $self->debug(Dumper($self));
 }

@@ -3,9 +3,7 @@ bin/ms-smtp-relay
 Changes
 doc/examples/monkeysphere-smtp-relay.yml
 INSTALL
-lib/Monkeysphere/SMTP/Chrome.pm
 lib/Monkeysphere/SMTP/Client.pm
-lib/Monkeysphere/SMTP/HasChrome.pm
 lib/Monkeysphere/SMTP/HasLogger.pm
 lib/Monkeysphere/SMTP/HasToggleableSyslog.pm
 lib/Monkeysphere/SMTP/HasVerbose.pm
