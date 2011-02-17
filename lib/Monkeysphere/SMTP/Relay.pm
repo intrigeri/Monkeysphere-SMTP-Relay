@@ -99,7 +99,7 @@ has listen_addr => (
     isa => 'Str',
     is => 'ro',
     required => 1,
-    default => 'localhost',
+    lazy_build => 1,
 );
 
 has listen_port => (
@@ -107,7 +107,7 @@ has listen_port => (
     isa => 'Int',
     is => 'ro',
     required => 1,
-    default => 10066,
+    lazy_build => 1,
 );
 
 has msva_host => (
@@ -150,7 +150,7 @@ has max_message_size => (
     isa => 'Int',
     is => 'ro',
     required => 1,
-    default =>  10240000,
+    lazy_build => 1,
 );
 
 has ehlo => (
@@ -158,7 +158,7 @@ has ehlo => (
     isa => 'Str',
     is => 'ro',
     required => 1,
-    default => 'localhost',
+    lazy_build => 1,
 );
 
 has ciphers => (
@@ -166,7 +166,7 @@ has ciphers => (
     isa => 'Str',
     is => 'ro',
     required => 1,
-    default => 'HIGH',
+    lazy_build => 1,
 );
 
 has ssl_version => (
@@ -174,7 +174,7 @@ has ssl_version => (
     isa => 'Str',
     is => 'ro',
     required => 1,
-    default => 'SSLv2/3',
+    lazy_build => 1,
 );
 
 has 'command' => (
@@ -243,6 +243,14 @@ method BUILD {
 =head2 Moose builders
 
 =cut
+
+method _build_listen_addr      { 'localhost' }
+method _build_listen_port      { 10066 }
+method _build_max_message_size { 10240000 }
+method _build_ehlo             { 'localhost' }
+method _build_ciphers          { 'HIGH' }
+method _build_ssl_version      { 'SSLv2/3' }
+
 
 method _build_server {
     my $server = Net::SMTP::Server->new($self->listen_addr, $self->listen_port)
@@ -580,7 +588,7 @@ FIXME
 
 =cut
 after is_daemon ($newval?) {
-    return if $self->has_custom_syslog;
+    return if $self->has_syslog;
     if (defined $newval) {
         if ($self->is_daemon && ! $self->foreground) {
             $self->syslog(1);

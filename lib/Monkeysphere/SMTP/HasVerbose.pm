@@ -26,8 +26,10 @@ role Monkeysphere::SMTP::HasVerbose with MooseX::Getopt::Dashes {
         is => 'rw',
         isa => 'LogLevel',
         required => 1,
-        default => 'info',
+        lazy_build => 1,
     );
+
+    method _build_verbose { 'info' }
 }
 
 
