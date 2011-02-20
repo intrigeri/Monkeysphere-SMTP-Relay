@@ -28,12 +28,33 @@ use Sys::Syslog qw{:standard :macros};
 =cut
 
 my %verbosityToInt = (
-    nothing => 0,
-    fatal   => 1, error   => 2, warn => 3,
-    info    => 4, debug   => 5
+    nothing  => 0,
+    emerg    => 1,
+    alert    => 2,
+    fatal    => 3,
+    crit     => 3,
+    critical => 3,
+    error    => 4,
+    err      => 4,
+    warning  => 5,
+    warn     => 5,
+    notice   => 6,
+    info     => 7,
+    debug    => 8,
 );
 
-my @intToLogLevel = ( undef, LOG_CRIT, LOG_ERR, LOG_WARNING, LOG_INFO, LOG_DEBUG );
+my @intToLogLevel = (
+    undef,
+    LOG_EMERG,
+    LOG_ALERT,
+    LOG_CRIT,
+    LOG_ERR,
+    LOG_WARNING,
+    LOG_NOTICE,
+    LOG_INFO,
+    LOG_DEBUG,
+);
+
 
 =head1 ATTRIBUTES
 
@@ -128,46 +149,34 @@ method logMessage (Int $level_num, Str $msg) {
     return;
 }
 
-=head2 fatal
-
-Display message if verbose >= 1, then exit.
-The first argument is the exit code.
+=head2 logging methods
 
 =cut
-method fatal (Int $code, Str $msg = "Empty message") {
-    $self->displayMessage(level => 1, msg => $msg);
-    $self->displayMessage(level => 1, msg => 'Exiting.');
-    exit($code);
+
+for my $level (keys %verbosityToInt) {
+    given ($verbosityToInt{$level}) {
+        when (0) { 1; }
+        # crit..emerg
+        when ($_ > 0 && $_ <= 3) {
+            method "$level" (Int $code, Str $msg = "Empty message") {
+                $self->displayMessage(level => 1, msg => $msg);
+                $self->displayMessage(level => 1, msg => 'Exiting.');
+                exit($code);
+            }
+        }
+        # debug..error
+        when ($_ > 3) {
+            method "$level" (Str $msg = "Empty message") {
+                $self->displayMessage(
+                    level => $_,
+                    msg => $msg);
+            }
+        }
+        default {
+            die "This should not happen.";
+        }
+    }
 }
-
-=head2 error
-
-Display message if verbose >= 2.
-
-=cut
-method error (Str $msg = "Empty message") { $self->displayMessage(level => 2, msg => $msg); }
-
-=head2 warn
-
-Display message if verbose >= 3.
-
-=cut
-method warn  (Str $msg = "Empty message") { $self->displayMessage(level => 3, msg => $msg); }
-
-=head2 info
-
-Display message if verbose >= 4.
-
-=cut
-method info  (Str $msg = "Empty message") { $self->displayMessage(level => 4, msg => $msg); }
-
-=head2 debug
-
-Display message if verbose >= 5.
-
-=cut
-method debug (Str $msg = "Empty message") { $self->displayMessage(level => 5, msg => $msg); }
-
 
 =head1 COPYRIGHT
 
