@@ -22,40 +22,6 @@ with 'Monkeysphere::SMTP::HasVerbose';
 use 5.10.1;
 use Sys::Syslog qw{:standard :macros};
 
-
-=head1 CLASS DATA
-
-=cut
-
-my %verbosityToInt = (
-    nothing  => 0,
-    emerg    => 1,
-    alert    => 2,
-    fatal    => 3,
-    crit     => 3,
-    critical => 3,
-    error    => 4,
-    err      => 4,
-    warning  => 5,
-    warn     => 5,
-    notice   => 6,
-    info     => 7,
-    debug    => 8,
-);
-
-my @intToLogLevel = (
-    undef,
-    LOG_EMERG,
-    LOG_ALERT,
-    LOG_CRIT,
-    LOG_ERR,
-    LOG_WARNING,
-    LOG_NOTICE,
-    LOG_INFO,
-    LOG_DEBUG,
-);
-
-
 =head1 ATTRIBUTES
 
 =cut
@@ -89,39 +55,11 @@ method DEMOLISH {
 
 =cut
 
-=head2 verbosityToInt
-
-Convert log level from text (nothing - trace) to integer (0-6),
-or return undef.
-
-=cut
-method verbosityToInt (Str $str) {
-    if ( exists $verbosityToInt{$str} && defined $verbosityToInt{$str} ) {
-        return $verbosityToInt{$str};
-    }
-
-    return;
-}
-
-=head2 intToLogLevel
-
-Convert log level from integer (0-6) to text (nothing - trace),
-or return undef.
-
-=cut
-method intToLogLevel (Int $num) {
-    if ( exists $intToLogLevel[$num] && defined $intToLogLevel[$num] ) {
-        return $intToLogLevel[$num];
-    }
-
-    return;
-}
-
 =head2 displayMessage
 
 =cut
 method displayMessage (Int :$level = 4, Str :$msg = "Empty message") {
-    my $log_level_num = $self->verbosityToInt($self->verbose);
+    my $log_level_num = MooseX::Types::LogLevel::verbosityToInt($self->verbose);
     if ( defined $log_level_num && $log_level_num >= $level ) {
         if ( $self->syslog ) {
             $self->logMessage($level, $msg);
@@ -140,7 +78,7 @@ Log a message to syslog.
 
 =cut
 method logMessage (Int $level_num, Str $msg) {
-    my $level_str = $self->intToLogLevel($level_num);
+    my $level_str = MooseX::Types::LogLevel::intToLogLevel($level_num);
 
     if ( defined $level_str ) {
         Sys::Syslog::syslog($level_str, $msg);
@@ -153,8 +91,8 @@ method logMessage (Int $level_num, Str $msg) {
 
 =cut
 
-for my $level (keys %verbosityToInt) {
-    given ($verbosityToInt{$level}) {
+for my $level (MooseX::Types::LogLevel::verbosities()) {
+    given (MooseX::Types::LogLevel::verbosityToInt($level)) {
         when (0) { 1; }
         # crit..emerg
         when ($_ > 0 && $_ <= 3) {

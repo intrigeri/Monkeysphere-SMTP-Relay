@@ -233,6 +233,10 @@ method BUILD {
         $self->apply_config;
     }
 
+    # Propagate syslog and verbose attributes to logger:
+    # MooseX::Getopt's new_with_options cannot be around'ed in ::HasLogger
+    $self->propagate_to_logger();
+
     $self->debug(Dumper($self));
 }
 

@@ -4,8 +4,9 @@
 # separated from their assignments by a single ':' followed by a
 # space.
 
-# Verbosity. Can be nothing, fatal, error, warn, info, debug, in
-# increasing order of verbosity.
+# Verbosity. Can be, in increasing order of verbosity: nothing, emerg,
+# alert, fatal == crit == critical, error == err, warn == warning,
+# notice, info, debug.
 #verbose: info
 
 # The network address Monkeysphere-SMTP-Relay receives mail on.

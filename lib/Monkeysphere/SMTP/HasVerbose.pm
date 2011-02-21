@@ -20,7 +20,9 @@ role Monkeysphere::SMTP::HasVerbose with MooseX::Getopt::Dashes {
     MooseX::Getopt::OptionTypeMap->add_option_type_to_map( 'LogLevel', '=s' );
 
     has 'verbose' => (
-        documentation => 'Verbosity: nothing, fatal, error, warn, info, debug.',
+        documentation => "Verbosity: "
+            . join(', ', MooseX::Types::LogLevel::verbosities())
+            . '.',
         traits => [ 'Getopt' ],
         cmd_aliases => [qw{v}],
         is => 'rw',
