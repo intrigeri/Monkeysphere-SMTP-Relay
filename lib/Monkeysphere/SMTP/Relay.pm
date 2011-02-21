@@ -307,7 +307,7 @@ and be in the $self->configdir directory.
 =cut
 method apply_config {
     if (! -d $self->configdir) {
-        $self->warn("The configuration directory (" . $self->configdir . ") does not exist.");
+        $self->warning("The configuration directory (" . $self->configdir . ") does not exist.");
     }
 
     my $raw_cfany = Config::Any->load_stems({
@@ -316,13 +316,13 @@ method apply_config {
     } );
 
     if (@{$raw_cfany} > 1) {
-        $self->warn("More than one configuration file was found in the "
-                  . "configuration directory (" . $self->configdir . "). Ignoring all.");
+        $self->warning("More than one configuration file was found in the "
+                     . "configuration directory (" . $self->configdir . "). Ignoring all.");
         return;
     }
     if (@{$raw_cfany} < 1) {
-        $self->warn("No supported configuration file could be found in the "
-                  . "configuration directory (" . $self->configdir . ").");
+        $self->warning("No supported configuration file could be found in the "
+                     . "configuration directory (" . $self->configdir . ").");
         return;
     }
 
