@@ -407,7 +407,6 @@ method msva_is_available returns(Bool) {
     my $res;
     eval { $res = $self->msva_status('available') };
     if (catch my $error) {
-        # $self->debug($error->error);
         $self->fatal(16, "$error");
     }
     return $res;
