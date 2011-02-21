@@ -111,7 +111,7 @@ has listen_port => (
 );
 
 has msva_host => (
-    documentation => 'The network address used to connect to the MSVA.',
+    documentation => 'The network address the MSVA is listening on.',
     isa => 'Str',
     is => 'ro',
     required   => 1,
@@ -119,7 +119,7 @@ has msva_host => (
 );
 
 has msva_port => (
-    documentation => 'The TCP port used to connect to the MSVA.',
+    documentation => 'The TCP port the MSVA is listening on.',
     isa => 'Int',
     is => 'ro',
     required   => 1,
@@ -325,7 +325,7 @@ method apply_config {
     my @keys = keys %{$raw_cfany->[0]};
     my $configfile = $keys[0];
 
-    $self->debug("Reading the daemon configuration file from " . $configfile . ".");
+    $self->debug("Loading the daemon configuration file from " . $configfile . ".");
 
     my $raw_config = $raw_cfany->[0]->{$configfile};
     $self->fatal(3, "The configuration file must represent a hash structure.")
