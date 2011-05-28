@@ -21,11 +21,10 @@ delivered to unless their certificate is validated using Monkeysphere.
 
 =head2 Run the necessary daemons
 
-FIXME
+You need to have the following daemons running:
 
-Have the following daemons running:
-
-* a dedicated instance of the Monkeysphere validation agent
+* a dedicated instance of the Monkeysphere validation agent (the initscript
+  shipped by the Debian package takes care of it).
 * the ms-smtp-relay daemon.
 
 Both must run under the same dedicated user. For security reasons,
