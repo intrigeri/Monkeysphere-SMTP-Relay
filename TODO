@@ -1,6 +1,5 @@
 -*- mode: markdown; -*-
 
-* write configuration file documentation
 * write design documentation
 * write POD
 * validate hostname/IP address using MooseX::Types::NetAddr::IP

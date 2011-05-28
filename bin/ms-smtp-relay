@@ -78,7 +78,13 @@ Tell us! Beware: only one recipient must be specified per message delivery.
 
 =head1 FILES
 
-FIXME: configuration file
+* /etc/monkeysphere/monkeysphere-smtp-relay.yml
+
+  The daemon configuration file. It can actually be written in any dialect
+  known by Config::Any and should be named accordingly to the chosen format.
+
+  See doc/examples/monkeysphere-smtp-relay.yml for a documented example
+  configuration file.
 
 =head1 KNOWN ISSUES
 
