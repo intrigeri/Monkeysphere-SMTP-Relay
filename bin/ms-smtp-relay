@@ -21,11 +21,10 @@ delivered to unless their certificate is validated using Monkeysphere.
 
 =head2 Run the necessary daemons
 
-FIXME
+You need to have the following daemons running:
 
-Have the following daemons running:
-
-* a dedicated instance of the Monkeysphere validation agent
+* a dedicated instance of the Monkeysphere validation agent (the initscript
+  shipped by the Debian package takes care of it).
 * the ms-smtp-relay daemon.
 
 Both must run under the same dedicated user. For security reasons,
@@ -79,7 +78,13 @@ Tell us! Beware: only one recipient must be specified per message delivery.
 
 =head1 FILES
 
-FIXME: configuration file
+* /etc/monkeysphere/monkeysphere-smtp-relay.yml
+
+  The daemon configuration file. It can actually be written in any dialect
+  known by Config::Any and should be named accordingly to the chosen format.
+
+  See doc/examples/monkeysphere-smtp-relay.yml for a documented example
+  configuration file.
 
 =head1 KNOWN ISSUES
 

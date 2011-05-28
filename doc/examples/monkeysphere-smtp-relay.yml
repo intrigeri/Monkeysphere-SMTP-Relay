@@ -22,7 +22,7 @@
 #msva_port: 45678
 
 # Messages bigger than this are rejected (bytes).
-#max-message-size: 10240000
+#max_message_size: 10240000
 
 # The hostname sent by our EHLO command to remote servers.
 #ehlo: example.com
