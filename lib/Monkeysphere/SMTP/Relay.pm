@@ -1,5 +1,19 @@
-use MooseX::Declare;
+package Monkeysphere::SMTP::Relay;
+
+use 5.10.1;
+
+use Moose;
+use namespace::autoclean;
+
+BEGIN {
+    use Monkeysphere::Types::EmailAddress;
+    use Monkeysphere::Types::ExceptionClass;
+    use Monkeysphere::Types::MonkeysphereSMTPClient;
+}
+
+use MooseX::Method::Signatures;
 use MooseX::StrictConstructor;
+use MooseX::Types::Path::Class qw{Dir};
 
 
 =head1 NAME
@@ -19,18 +33,11 @@ use version; our $VERSION = qv('0.01');
 
 =cut
 
-class Monkeysphere::SMTP::Relay {
-
-# Must be use'd before MooseX::Getopt is applied.
-use MooseX::Types::Path::Class qw{Dir};
-
 with 'MooseX::Daemonize';
 with 'Monkeysphere::SMTP::HasToggleableSyslog';
 with 'Monkeysphere::SMTP::HasVerbose';
 with 'Monkeysphere::SMTP::HasLogger';
 with 'MooseX::Getopt::Dashes';
-
-use 5.10.1;
 
 use Carp;
 use Config::Any ();
@@ -50,10 +57,6 @@ use Net::SSLeay;
 use Path::Class;
 use URI;
 use signatures;
-
-use MooseX::Types::EmailAddress;
-use MooseX::Types::ExceptionClass;
-use MooseX::Types::MonkeysphereSMTPClient;
 
 use X::Monkeysphere::SMTP::InvalidCertificate;
 use X::Monkeysphere::SMTP::MsvaConnectionError;
@@ -228,7 +231,9 @@ Read and apply settings from configuration file.
 
 =cut
 
-method BUILD {
+sub BUILD {
+    my $self = shift;
+
     if ( $self->command =~ /^(start|restart)$/ ) {
         $self->apply_config;
     }
@@ -479,7 +484,7 @@ method ssl_opts {
 =head2 send_mail
 
 =cut
-method send_mail (Email::Address $to, Str $from, Str $msg) {
+method send_mail (EmailAddress $to, Str $from, Str $msg) {
 
     $self->debug("Sending mail to: " . $to->address . ", from: $from");
 
@@ -572,7 +577,7 @@ method send_mail (Email::Address $to, Str $from, Str $msg) {
 =head2 reply_delivered
 
 =cut
-method reply_delivered (Monkeysphere::SMTP::Client $client) {
+method reply_delivered (MonkeysphereSMTPClient $client) {
     $self->info("Delivered mail to " . $client->{TO});
     $client->okay("Message delivered.");
 }
@@ -580,8 +585,8 @@ method reply_delivered (Monkeysphere::SMTP::Client $client) {
 =head2 reply_error
 
 =cut
-method reply_error (Monkeysphere::SMTP::Client $client,
-                    Exception::Class::Base $error) {
+method reply_error (MonkeysphereSMTPClient $client,
+                    ExceptionClass $error) {
     $self->error("$error");
     if ($error->can('code')) {
         $client->fail($error->code, "$error");
@@ -599,7 +604,10 @@ When the is_daemon attribute changes, accordingly set the syslog one.
 FIXME
 
 =cut
-after is_daemon ($newval?) {
+after 'is_daemon' => sub {
+    my $self   = shift;
+    my $newval = shift;
+
     return if $self->has_syslog;
     if (defined $newval) {
         if ($self->is_daemon && ! $self->foreground) {
@@ -609,14 +617,15 @@ after is_daemon ($newval?) {
             $self->syslog(0);
         }
     }
-}
+};
 
 =head2 after start
 
 Run the daemon infinite loop.
 
 =cut
-after start {
+after 'start' => sub {
+    my $self = shift;
     return unless $self->is_daemon;
 
     my $msva_host      = $self->msva_host;
@@ -666,9 +675,7 @@ after start {
             }
         }
     }
-}
-
-} # end of the class
+};
 
 
 =head1 AUTHOR
@@ -716,5 +723,5 @@ under the same terms as Perl itself.
 
 =cut
 
-no MooseX::Declare;
+__PACKAGE__->meta->make_immutable;
 1; # end of Monkeysphere::SMTP::Relay

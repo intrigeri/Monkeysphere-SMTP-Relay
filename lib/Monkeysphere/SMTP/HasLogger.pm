@@ -28,7 +28,7 @@ has 'logger' => (
     isa      => 'Monkeysphere::SMTP::Logger',
     traits => [ 'NoGetopt' ],
     required => 1,
-    handles  => [ MooseX::Types::LogLevel::verbosities() ],
+    handles  => [ Monkeysphere::Types::LogLevel::verbosities() ],
     default  => sub { Monkeysphere::SMTP::Logger->new() },
 );
 

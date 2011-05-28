@@ -1,12 +1,13 @@
-package MooseX::Types::LogLevel;
+package Monkeysphere::Types::LogLevel;
 
 =head1 NAME
 
-MooseX::Types::LogLevel - LogLevel type for Moose
+Monkeysphere::Types::LogLevel - LogLevel type for Moose
 
 =cut
 
 use 5.10.1;
+
 use MooseX::Types::Moose qw{Str};
 use Moose::Util::TypeConstraints;
 use Sys::Syslog qw{:macros};

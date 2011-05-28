@@ -59,7 +59,7 @@ method DEMOLISH {
 
 =cut
 method displayMessage (Int :$level = 4, Str :$msg = "Empty message") {
-    my $log_level_num = MooseX::Types::LogLevel::verbosityToInt($self->verbose);
+    my $log_level_num = Monkeysphere::Types::LogLevel::verbosityToInt($self->verbose);
     if ( defined $log_level_num && $log_level_num >= $level ) {
         if ( $self->syslog ) {
             $self->logMessage($level, $msg);
@@ -78,7 +78,7 @@ Log a message to syslog.
 
 =cut
 method logMessage (Int $level_num, Str $msg) {
-    my $level_str = MooseX::Types::LogLevel::intToLogLevel($level_num);
+    my $level_str = Monkeysphere::Types::LogLevel::intToLogLevel($level_num);
 
     if ( defined $level_str ) {
         Sys::Syslog::syslog($level_str, $msg);
@@ -91,8 +91,8 @@ method logMessage (Int $level_num, Str $msg) {
 
 =cut
 
-for my $level (MooseX::Types::LogLevel::verbosities()) {
-    given (MooseX::Types::LogLevel::verbosityToInt($level)) {
+for my $level (Monkeysphere::Types::LogLevel::verbosities()) {
+    given (Monkeysphere::Types::LogLevel::verbosityToInt($level)) {
         when (0) { 1; }
         # crit..emerg
         when ($_ > 0 && $_ <= 3) {
