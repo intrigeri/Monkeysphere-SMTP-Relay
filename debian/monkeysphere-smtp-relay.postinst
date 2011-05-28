@@ -13,6 +13,7 @@ case $1 in
 	    --gecos 'monkeysphere SMTP relay user,,,' \
 	    monkeysphere-smtp-relay
 	fi
+	ucf --three-way "/usr/share/doc/monkeysphere-smtp-relay/examples/monkeysphere-smtp-relay.yml" "/etc/monkeysphere/monkeysphere-smtp-relay.yml"
 esac
 
 #DEBHELPER#

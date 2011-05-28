@@ -5,8 +5,3 @@ TMP     = $(CURDIR)/debian/$(PACKAGE)
 
 %:
 	dh $@
-
-override_dh_auto_install:
-	dh_auto_install
-	install -D -m 644 doc/examples/monkeysphere-smtp-relay.yml \
-	    $(TMP)/etc/monkeysphere/monkeysphere-smtp-relay.yml

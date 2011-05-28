@@ -9,6 +9,18 @@ case $1 in
       else
 	 echo >&2 "not removing monkeysphere-smtp-relay system account because deluser command was not found"
       fi
+
+      if command -v ucf >/dev/null 2>&1 ; then
+         ucf --purge /etc/monkeysphere/monkeysphere-smtp-relay.yml
+      fi
+
+      for conffile in monkeysphere-smtp-relay.yml.dpkg-dist \
+	 monkeysphere-smtp-relay.yml.dpkg-old \
+         monkeysphere-smtp-relay.yml.old \
+	 monkeysphere-smtp-relay.yml \
+	 monkeysphere-smtp-relay.yml.ucf-dist ; do
+         rm -f "/etc/monkeysphere/$conffile"
+      done
       ;;
 esac
 

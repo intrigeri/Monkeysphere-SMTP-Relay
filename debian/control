@@ -64,7 +64,8 @@ Depends:
  liburi-perl (>= 1.54-2),
  libwww-perl (>= 5.813),
  msva-perl (>= 0.6),
- perl (>= 5.10.1)
+ perl (>= 5.10.1),
+ ucf (>= 0.8)
 Description: SMTP email delivery agent with Monkeysphere support
  ms-smtp-relay is a SMTP email delivery proxy that uses Monkeysphere
  for certificate validation.
