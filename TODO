@@ -1,3 +1,5 @@
+-*- mode: markdown; -*-
+
 * write configuration file documentation
 * write design documentation
 * write POD
@@ -8,10 +10,11 @@
 * support authenticating to and using a relay host
   (usecase: msmtp-like -> Monkeysphere-SMTP-Relay -> relayhost -> final destination)
 * support more than one concurrent recipient
-* make syslog facility configurable
 * max_message_size: allow input in other units, such as 8MiB
   - Math-Calc-Units (latest version is in Debian Squeeze)
   - libconvert-units-perl (in Debian, not on CPAN)
+* main server loop: fork() or create a new thread to handle the client
+  connection?
 
 Inspiration
 ===========

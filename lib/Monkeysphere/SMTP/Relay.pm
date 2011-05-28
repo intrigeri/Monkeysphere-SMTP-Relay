@@ -647,7 +647,6 @@ after 'start' => sub {
 
     while(my $conn = $self->server->accept()) {
         # Handle the client's connection and spawn off a new parser.
-        # FIXME: use a fork() or a new thread
         my $client = Monkeysphere::SMTP::Client->new(
             $conn,
             debug => $self->verbose eq 'debug' ? 1 : undef,
