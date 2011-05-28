@@ -4,20 +4,21 @@
 # separated from their assignments by a single ':' followed by a
 # space.
 
-# Verbosity. Can be nothing, fatal, error, warn, info, debug, in
-# increasing order of verbosity.
+# Verbosity. Can be, in increasing order of verbosity: nothing, emerg,
+# alert, fatal == crit == critical, error == err, warn == warning,
+# notice, info, debug.
 #verbose: info
 
-# The network addresses this program receives mail on.
+# The network address Monkeysphere-SMTP-Relay receives mail on.
 #listen_addr: localhost
 
-# The TCP port this program receives mail on.
+# The TCP port Monkeysphere-SMTP-Relay receives mail on.
 #listen_port: 10066
 
-# The network address used to connect to the MSVA.
+# The network address the MSVA is listening on.
 #msva_host: localhost
 
-# The TCP port used to connect to the MSVA.
+# The TCP port the MSVA is listening on.
 #msva_port: 45678
 
 # Messages bigger than this are rejected (bytes).

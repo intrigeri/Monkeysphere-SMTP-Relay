@@ -1,5 +1,19 @@
-use MooseX::Declare;
+package Monkeysphere::SMTP::Relay;
+
+use 5.10.1;
+
+use Moose;
+use namespace::autoclean;
+
+BEGIN {
+    use Monkeysphere::Types::EmailAddress;
+    use Monkeysphere::Types::ExceptionClass;
+    use Monkeysphere::Types::MonkeysphereSMTPClient;
+}
+
+use MooseX::Method::Signatures;
 use MooseX::StrictConstructor;
+use MooseX::Types::Path::Class qw{Dir};
 
 
 =head1 NAME
@@ -19,18 +33,11 @@ use version; our $VERSION = qv('0.01');
 
 =cut
 
-class Monkeysphere::SMTP::Relay {
-
-# Must be use'd before MooseX::Getopt is applied.
-use MooseX::Types::Path::Class qw{Dir};
-
 with 'MooseX::Daemonize';
-with 'Monkeysphere::SMTP::HasChrome';
 with 'Monkeysphere::SMTP::HasToggleableSyslog';
 with 'Monkeysphere::SMTP::HasVerbose';
+with 'Monkeysphere::SMTP::HasLogger';
 with 'MooseX::Getopt::Dashes';
-
-use 5.10.1;
 
 use Carp;
 use Config::Any ();
@@ -50,10 +57,6 @@ use Net::SSLeay;
 use Path::Class;
 use URI;
 use signatures;
-
-use MooseX::Types::EmailAddress;
-use MooseX::Types::ExceptionClass;
-use MooseX::Types::MonkeysphereSMTPClient;
 
 use X::Monkeysphere::SMTP::InvalidCertificate;
 use X::Monkeysphere::SMTP::MsvaConnectionError;
@@ -99,7 +102,7 @@ has listen_addr => (
     isa => 'Str',
     is => 'ro',
     required => 1,
-    default => 'localhost',
+    lazy_build => 1,
 );
 
 has listen_port => (
@@ -107,11 +110,11 @@ has listen_port => (
     isa => 'Int',
     is => 'ro',
     required => 1,
-    default => 10066,
+    lazy_build => 1,
 );
 
 has msva_host => (
-    documentation => 'The network address used to connect to the MSVA.',
+    documentation => 'The network address the MSVA is listening on.',
     isa => 'Str',
     is => 'ro',
     required   => 1,
@@ -119,7 +122,7 @@ has msva_host => (
 );
 
 has msva_port => (
-    documentation => 'The TCP port used to connect to the MSVA.',
+    documentation => 'The TCP port the MSVA is listening on.',
     isa => 'Int',
     is => 'ro',
     required   => 1,
@@ -150,7 +153,7 @@ has max_message_size => (
     isa => 'Int',
     is => 'ro',
     required => 1,
-    default =>  10240000,
+    lazy_build => 1,
 );
 
 has ehlo => (
@@ -158,7 +161,7 @@ has ehlo => (
     isa => 'Str',
     is => 'ro',
     required => 1,
-    default => 'localhost',
+    lazy_build => 1,
 );
 
 has ciphers => (
@@ -166,7 +169,7 @@ has ciphers => (
     isa => 'Str',
     is => 'ro',
     required => 1,
-    default => 'HIGH',
+    lazy_build => 1,
 );
 
 has ssl_version => (
@@ -174,7 +177,7 @@ has ssl_version => (
     isa => 'Str',
     is => 'ro',
     required => 1,
-    default => 'SSLv2/3',
+    lazy_build => 1,
 );
 
 has 'command' => (
@@ -224,18 +227,20 @@ sub to_nums ($str) {
 
 =head2 BUILD
 
-Propagate the verbose attribute to the chrome object.
 Read and apply settings from configuration file.
 
 =cut
 
-method BUILD {
+sub BUILD {
+    my $self = shift;
+
     if ( $self->command =~ /^(start|restart)$/ ) {
         $self->apply_config;
     }
 
-    $self->chrome->verbose($self->verbose);
-    $self->chrome->syslog($self->syslog);
+    # Propagate syslog and verbose attributes to logger:
+    # MooseX::Getopt's new_with_options cannot be around'ed in ::HasLogger
+    $self->propagate_to_logger();
 
     $self->debug(Dumper($self));
 }
@@ -247,6 +252,14 @@ method BUILD {
 =head2 Moose builders
 
 =cut
+
+method _build_listen_addr      { 'localhost' }
+method _build_listen_port      { 10066 }
+method _build_max_message_size { 10240000 }
+method _build_ehlo             { 'localhost' }
+method _build_ciphers          { 'HIGH' }
+method _build_ssl_version      { 'SSLv2/3' }
+
 
 method _build_server {
     my $server = Net::SMTP::Server->new($self->listen_addr, $self->listen_port)
@@ -299,7 +312,7 @@ and be in the $self->configdir directory.
 =cut
 method apply_config {
     if (! -d $self->configdir) {
-        $self->warn("The configuration directory (" . $self->configdir . ") does not exist.");
+        $self->warning("The configuration directory (" . $self->configdir . ") does not exist.");
     }
 
     my $raw_cfany = Config::Any->load_stems({
@@ -308,30 +321,39 @@ method apply_config {
     } );
 
     if (@{$raw_cfany} > 1) {
-        $self->warn("More than one configuration file was found in the "
-                  . "configuration directory (" . $self->configdir . "). Ignoring all.");
+        $self->warning("More than one configuration file was found in the "
+                     . "configuration directory (" . $self->configdir . "). Ignoring all.");
         return;
     }
     if (@{$raw_cfany} < 1) {
-        $self->warn("No supported configuration file could be found in the "
-                  . "configuration directory (" . $self->configdir . ").");
+        $self->warning("No supported configuration file could be found in the "
+                     . "configuration directory (" . $self->configdir . ").");
         return;
     }
 
     my @keys = keys %{$raw_cfany->[0]};
     my $configfile = $keys[0];
 
-    $self->debug("Reading the daemon configuration file from " . $configfile . ".");
+    $self->debug("Loading the daemon configuration file from " . $configfile . ".");
 
     my $raw_config = $raw_cfany->[0]->{$configfile};
     $self->fatal(3, "The configuration file must represent a hash structure.")
         unless $raw_config && ref $raw_config && ref $raw_config eq 'HASH';
 
     my %config = %{$raw_config};
-    map {
-        $self->$_($config{$_})
-            or $self->fatal(4, "Could not set parameter: $_.");
-    } keys %config;
+    foreach my $key (keys %config) {
+        # Any documented parameter is lazy_build and has thus a has_ATTR predicate.
+        my $predicate = "has_$key";
+        $self->can("$predicate")
+            or $self->fatal(5, "The parameter $key cannot be set from a configuration file. If you think it should, please report a bug.");
+        if ($self->$predicate) {
+            $self->debug("Not overriding command-line parameter '$key' from configuration file.");
+        }
+        else {
+            $self->$key($config{$key})
+                or $self->fatal(4, "Could not set parameter '$key'.");
+        }
+    }
 }
 
 =head2 _usage_format
@@ -390,7 +412,6 @@ method msva_is_available returns(Bool) {
     my $res;
     eval { $res = $self->msva_status('available') };
     if (catch my $error) {
-        # $self->debug($error->error);
         $self->fatal(16, "$error");
     }
     return $res;
@@ -463,7 +484,7 @@ method ssl_opts {
 =head2 send_mail
 
 =cut
-method send_mail (Email::Address $to, Str $from, Str $msg) {
+method send_mail (EmailAddress $to, Str $from, Str $msg) {
 
     $self->debug("Sending mail to: " . $to->address . ", from: $from");
 
@@ -556,7 +577,7 @@ method send_mail (Email::Address $to, Str $from, Str $msg) {
 =head2 reply_delivered
 
 =cut
-method reply_delivered (Monkeysphere::SMTP::Client $client) {
+method reply_delivered (MonkeysphereSMTPClient $client) {
     $self->info("Delivered mail to " . $client->{TO});
     $client->okay("Message delivered.");
 }
@@ -564,8 +585,8 @@ method reply_delivered (Monkeysphere::SMTP::Client $client) {
 =head2 reply_error
 
 =cut
-method reply_error (Monkeysphere::SMTP::Client $client,
-                    Exception::Class::Base $error) {
+method reply_error (MonkeysphereSMTPClient $client,
+                    ExceptionClass $error) {
     $self->error("$error");
     if ($error->can('code')) {
         $client->fail($error->code, "$error");
@@ -583,8 +604,11 @@ When the is_daemon attribute changes, accordingly set the syslog one.
 FIXME
 
 =cut
-after is_daemon ($newval?) {
-    return if $self->has_custom_syslog;
+after 'is_daemon' => sub {
+    my $self   = shift;
+    my $newval = shift;
+
+    return if $self->has_syslog;
     if (defined $newval) {
         if ($self->is_daemon && ! $self->foreground) {
             $self->syslog(1);
@@ -593,14 +617,15 @@ after is_daemon ($newval?) {
             $self->syslog(0);
         }
     }
-}
+};
 
 =head2 after start
 
 Run the daemon infinite loop.
 
 =cut
-after start {
+after 'start' => sub {
+    my $self = shift;
     return unless $self->is_daemon;
 
     my $msva_host      = $self->msva_host;
@@ -650,9 +675,7 @@ after start {
             }
         }
     }
-}
-
-} # end of the class
+};
 
 
 =head1 AUTHOR
@@ -700,5 +723,5 @@ under the same terms as Perl itself.
 
 =cut
 
-no MooseX::Declare;
+__PACKAGE__->meta->make_immutable;
 1; # end of Monkeysphere::SMTP::Relay

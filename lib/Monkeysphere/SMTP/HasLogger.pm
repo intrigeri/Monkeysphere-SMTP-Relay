@@ -28,7 +28,7 @@ has 'logger' => (
     isa      => 'Monkeysphere::SMTP::Logger',
     traits => [ 'NoGetopt' ],
     required => 1,
-    handles  => [ qw( facility fatal error warn info debug ) ],
+    handles  => [ Monkeysphere::Types::LogLevel::verbosities() ],
     default  => sub { Monkeysphere::SMTP::Logger->new() },
 );
 
@@ -43,8 +43,7 @@ The post-construction method.
 
 =cut
 method BUILD {
-    $self->logger->syslog($self->syslog);
-    $self->logger->verbose($self->verbose);
+    $self->propagate_to_logger();
 }
 
 
@@ -72,6 +71,21 @@ after syslog ($newval?) {
     if (defined $newval) {
         $self->logger->syslog($self->syslog);
     }
+}
+
+
+=head1 METHODS
+
+=cut
+
+=head2 propagate_to_logger
+
+Propagate the syslog and verbose attributes to the logger object.
+
+=cut
+method propagate_to_logger () {
+    $self->logger->syslog($self->syslog);
+    $self->logger->verbose($self->verbose);
 }
 
 }

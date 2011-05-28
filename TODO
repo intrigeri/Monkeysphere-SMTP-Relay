@@ -1,10 +1,17 @@
 * write configuration file documentation
 * write design documentation
 * write POD
+* validate hostname/IP address using MooseX::Types::NetAddr::IP
 * use taint mode?
-* support using a relay host
+  - devel: perl -T -Mlib=./lib ./bin/ms-smtp-relay start
+  - Insecure dependency in eval_sv() while running with -T switch at /usr/share/perl5/Getopt/Long/Descriptive.pm line 446.
+* support authenticating to and using a relay host
   (usecase: msmtp-like -> Monkeysphere-SMTP-Relay -> relayhost -> final destination)
 * support more than one concurrent recipient
+* make syslog facility configurable
+* max_message_size: allow input in other units, such as 8MiB
+  - Math-Calc-Units (latest version is in Debian Squeeze)
+  - libconvert-units-perl (in Debian, not on CPAN)
 
 Inspiration
 ===========
@@ -16,6 +23,12 @@ Inspiration
 * http://search.cpan.org/~markov/Mail-Box-2.095/lib/Mail/Transport/SMTP.pod
 * http://cpansearch.perl.org/src/MARKOV/Mail-Box-2.095/lib/Mail/Transport/SMTP.pm
 * http://search.cpan.org/~rjbs/Email-Send-2.198/lib/Email/Send/SMTP.pm
+
+Waiting
+=======
+
+* validate ports using MooseX::Types::PortNumber
+  -> Debian RFP filed
 
 Not to do
 =========

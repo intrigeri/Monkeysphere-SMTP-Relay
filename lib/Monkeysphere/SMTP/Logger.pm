@@ -22,19 +22,6 @@ with 'Monkeysphere::SMTP::HasVerbose';
 use 5.10.1;
 use Sys::Syslog qw{:standard :macros};
 
-
-=head1 CLASS DATA
-
-=cut
-
-my %verbosityToInt = (
-    nothing => 0,
-    fatal   => 1, error   => 2, warn => 3,
-    info    => 4, debug   => 5
-);
-
-my @intToLogLevel = ( undef, LOG_CRIT, LOG_ERR, LOG_WARNING, LOG_INFO, LOG_DEBUG );
-
 =head1 ATTRIBUTES
 
 =cut
@@ -68,39 +55,11 @@ method DEMOLISH {
 
 =cut
 
-=head2 verbosityToInt
-
-Convert log level from text (nothing - trace) to integer (0-6),
-or return undef.
-
-=cut
-method verbosityToInt (Str $str) {
-    if ( exists $verbosityToInt{$str} && defined $verbosityToInt{$str} ) {
-        return $verbosityToInt{$str};
-    }
-
-    return;
-}
-
-=head2 intToLogLevel
-
-Convert log level from integer (0-6) to text (nothing - trace),
-or return undef.
-
-=cut
-method intToLogLevel (Int $num) {
-    if ( exists $intToLogLevel[$num] && defined $intToLogLevel[$num] ) {
-        return $intToLogLevel[$num];
-    }
-
-    return;
-}
-
 =head2 displayMessage
 
 =cut
 method displayMessage (Int :$level = 4, Str :$msg = "Empty message") {
-    my $log_level_num = $self->verbosityToInt($self->verbose);
+    my $log_level_num = Monkeysphere::Types::LogLevel::verbosityToInt($self->verbose);
     if ( defined $log_level_num && $log_level_num >= $level ) {
         if ( $self->syslog ) {
             $self->logMessage($level, $msg);
@@ -119,7 +78,7 @@ Log a message to syslog.
 
 =cut
 method logMessage (Int $level_num, Str $msg) {
-    my $level_str = $self->intToLogLevel($level_num);
+    my $level_str = Monkeysphere::Types::LogLevel::intToLogLevel($level_num);
 
     if ( defined $level_str ) {
         Sys::Syslog::syslog($level_str, $msg);
@@ -128,50 +87,38 @@ method logMessage (Int $level_num, Str $msg) {
     return;
 }
 
-=head2 fatal
-
-Display message if verbose >= 1, then exit.
-The first argument is the exit code.
+=head2 logging methods
 
 =cut
-method fatal (Int $code, Str $msg = "Empty message") {
-    $self->displayMessage(level => 1, msg => $msg);
-    $self->displayMessage(level => 1, msg => 'Exiting.');
-    exit($code);
+
+for my $level (Monkeysphere::Types::LogLevel::verbosities()) {
+    given (Monkeysphere::Types::LogLevel::verbosityToInt($level)) {
+        when (0) { 1; }
+        # crit..emerg
+        when ($_ > 0 && $_ <= 3) {
+            method "$level" (Int $code, Str $msg = "Empty message") {
+                $self->displayMessage(level => 1, msg => $msg);
+                $self->displayMessage(level => 1, msg => 'Exiting.');
+                exit($code);
+            }
+        }
+        # debug..error
+        when ($_ > 3) {
+            method "$level" (Str $msg = "Empty message") {
+                $self->displayMessage(
+                    level => $_,
+                    msg => $msg);
+            }
+        }
+        default {
+            die "This should not happen.";
+        }
+    }
 }
-
-=head2 error
-
-Display message if verbose >= 2.
-
-=cut
-method error (Str $msg = "Empty message") { $self->displayMessage(level => 2, msg => $msg); }
-
-=head2 warn
-
-Display message if verbose >= 3.
-
-=cut
-method warn  (Str $msg = "Empty message") { $self->displayMessage(level => 3, msg => $msg); }
-
-=head2 info
-
-Display message if verbose >= 4.
-
-=cut
-method info  (Str $msg = "Empty message") { $self->displayMessage(level => 4, msg => $msg); }
-
-=head2 debug
-
-Display message if verbose >= 5.
-
-=cut
-method debug (Str $msg = "Empty message") { $self->displayMessage(level => 5, msg => $msg); }
-
 
 =head1 COPYRIGHT
 
-Copyright 2010-2011 intrigeri <intrigeri@boum.org>
+Copyright 2010-2011 Ben Voui <intrigeri@boum.org>
 
 This module is free software; you can redistribute it and/or modify it
 under the same terms as Perl itself.
