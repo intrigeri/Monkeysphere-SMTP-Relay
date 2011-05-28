@@ -111,7 +111,7 @@ case "$1" in
 	esac
 	;;
   status)
-	status_of_proc -p $PIDFILE "$DAEMON" "$NAME" && exit 0 || exit $?
+	$DAEMON status $DAEMON_ARGS && exit 0 || exit $?
 	;;
   restart|force-reload)
 	log_daemon_msg "Restarting $DESC" "$NAME"
