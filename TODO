@@ -14,10 +14,13 @@
   - libconvert-units-perl (in Debian, not on CPAN)
 * main server loop: fork() or create a new thread to handle the client
   connection?
+  - possibly replacing Net::SMTP::Server with the more flexible Net::Server
 
 Inspiration
 ===========
 
+* Net::SMTP::Server::Relay supports multiple recipients and uses
+  Net::SMTP in a simpler way
 * Net-SMTP-Pipelining
 * Net-SMTP-Server-Client2
 * http://cpansearch.perl.org/src/MIKER/Mail-SpamCannibal-1.04/lib/Mail/SpamCannibal/SMTPsend.pm

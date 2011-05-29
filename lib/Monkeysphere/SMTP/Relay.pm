@@ -489,7 +489,6 @@ method send_mail (EmailAddress $to, Str $from, Str $msg) {
     $self->debug("Sending mail to: " . $to->address . ", from: $from");
 
     my ($host) = $to->host;
-    my $head = 'To: '. $to->address ."\nFrom: ". $from ."\n";
 
     my @mxhosts = $self->mxhosts($host)
         or throw_no_mx
@@ -542,22 +541,10 @@ method send_mail (EmailAddress $to, Str $from, Str $msg) {
             or throw_smtp_error
                 code  => $smtp->code(),
                 error => "SMTP error: failed to set the recipient: " . $smtp->message();
-        $smtp->data()
+        $smtp->data($msg)
             or throw_smtp_error
                 code  => $smtp->code(),
-                error => "SMTP error: failed to initiate the sending of data: " . $smtp->message();
-        $smtp->datasend($head)
-            or throw_smtp_error
-                code  => $smtp->code(),
-                error => "SMTP error: failed to send the head: " . $smtp->message();
-        $smtp->datasend($msg)
-            or throw_smtp_error
-                code  => $smtp->code(),
-                error => "SMTP error: failed to send the message: " . $smtp->message();
-        $smtp->dataend()
-            or throw_smtp_error
-                code  => $smtp->code(),
-                error => "SMTP error: failed to end data transmission: " . $smtp->message();
+                error => "SMTP error: failed to send the data: " . $smtp->message();
         $smtp->quit()
             or throw_smtp_error
                 code  => $smtp->code(),
